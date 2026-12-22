@@ -9,6 +9,7 @@
 
 const { KIOSAPI_CONFIG, callKiosChatCompletion } = require("../config/kiosApi");
 const pool = require("../config/database");
+const { SLA_HOURS } = require("../config/sla");
 
 // Official SIPW Authoritative Knowledge Base
 const SIPW_OFFICIAL_FAQ = [
@@ -34,7 +35,7 @@ const SIPW_OFFICIAL_FAQ = [
     topic: "penjelasan_sla",
     question: "Berapa lama target waktu penanganan laporan (SLA)?",
     answer:
-      "Target waktu penanganan (SLA) ditentukan berdasarkan tingkat prioritas laporan:\n- Darurat: 12 jam (ancaman keselamatan jiwa/bencana mendesak).\n- Tinggi: 24 jam (gangguan fasilitas publik vital).\n- Normal: 72 jam / 3 hari (laporan standar).\n- Rendah: 168 jam / 7 hari (masalah estetika ringan/administratif).\nStatus kepatuhan SLA ditampilkan dengan label: Aman (dalam batas waktu), Mendekati Tenggat (sisa waktu < 24 jam), atau Terlambat.",
+      `Target waktu penanganan (SLA) ditentukan berdasarkan tingkat prioritas laporan:\n- Darurat: ${SLA_HOURS.darurat} jam (ancaman keselamatan jiwa/bencana mendesak).\n- Tinggi: ${SLA_HOURS.tinggi} jam (gangguan fasilitas publik vital).\n- Normal: ${SLA_HOURS.normal} jam (laporan standar).\n- Rendah: ${SLA_HOURS.rendah} jam (masalah estetika ringan/administratif).\nPetugas dapat menyesuaikan prioritas setelah meninjau laporan. Status SLA ditampilkan dengan label: Aman, Mendekati Tenggat (sisa waktu < 12 jam), atau Terlambat.`,
   },
   {
     topic: "fitur_anonim",

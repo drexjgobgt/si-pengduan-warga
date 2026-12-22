@@ -3,7 +3,7 @@ const assert = require("node:assert");
 const {
   KIOSAPI_CONFIG,
   getUsageStats,
-  checkAndResetDailyUsage,
+  callKiosChatCompletion,
 } = require("../config/kiosApi");
 
 test("Kios API Config - Default configuration adheres to Free-Only policy", () => {
@@ -26,6 +26,18 @@ test("Kios API Usage Stats - Sanitized and does NOT reveal API key", () => {
 
   // Ensure apiKey is NOT in the public stats
   assert.strictEqual("apiKey" in stats, false);
+});
+
+test("Free-Only menolak model tanpa penanda gratis sebelum ada request keluar", async (t) => {
+  process.env.KIOSAPI_API_KEY = "uji";
+  t.after(() => delete process.env.KIOSAPI_API_KEY);
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("tidak boleh dipanggil");
+  });
+  for (const model of ["minimax-m3.1", "freedom-pro"]) {
+    await assert.rejects(callKiosChatCompletion({ model, messages: [] }), { code: "PAID_MODEL_BLOCKED" });
+  }
+  assert.strictEqual(fetchMock.mock.callCount(), 0);
 });
 
 test("Kios API Error Message Sanitization - Redacts API key if present", () => {

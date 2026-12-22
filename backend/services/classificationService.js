@@ -158,6 +158,38 @@ function validateAndNormalizeLLMOutput(rawText, validCategories, validDepartment
 }
 
 /**
+ * JSON schema keluaran model; enum mencegah kategori atau dinas karangan
+ */
+function outputSchema(categories, departments) {
+  return {
+    type: "object",
+    properties: {
+      category: { enum: categories.map((c) => c.name) },
+      secondaryCategories: {
+        type: "array",
+        items: { enum: categories.map((c) => c.name) },
+        maxItems: 2,
+      },
+      suggestedDepartment: { enum: departments.map((d) => d.code) },
+      suggestedPriority: { enum: VALID_PRIORITIES },
+      reason: { type: "string", maxLength: 300 },
+      confidence: { type: "integer", minimum: 0, maximum: 100 },
+      needsHumanReview: { type: "boolean" },
+    },
+    required: [
+      "category",
+      "secondaryCategories",
+      "suggestedDepartment",
+      "suggestedPriority",
+      "reason",
+      "confidence",
+      "needsHumanReview",
+    ],
+    additionalProperties: false,
+  };
+}
+
+/**
  * Main AI Complaint Classification Function
  * Uses real LLM via Kios API.
  * Never silently falls back to keyword matching.
@@ -227,6 +259,7 @@ FORMAT KELUARAN WAJIB JSON (HANYA JSON murni, tanpa pengantar atau markdown lain
       temperature: 0.1, // Rendah untuk konsistensi klasifikasi terstruktur
       max_tokens: KIOSAPI_CONFIG.classificationMaxTokens,
       jsonMode: true,
+      schema: outputSchema(categories, departments),
     });
 
     const validated = validateAndNormalizeLLMOutput(
@@ -349,4 +382,5 @@ module.exports = {
   recordFeedback,
   getClassificationStats,
   validateAndNormalizeLLMOutput,
+  outputSchema,
 };

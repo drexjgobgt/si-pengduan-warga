@@ -4,6 +4,13 @@ const { classifyComplaint } = require("../services/classificationService");
 const { sendStatusUpdateEmail } = require("../services/emailService");
 const { sanitizeInput } = require("../utils/Validator");
 const { cloudinary } = require("../config/cloudinary");
+const { SLA_HOURS } = require("../config/sla");
+
+const isStaffUser = (user) =>
+  Boolean(user) && ["admin", "supervisor", "petugas"].includes(user.role);
+
+// Tautan bukti dirender sebagai href, jadi skema seperti javascript: harus ditolak.
+const isWebUrl = (value) => /^https?:\/\//i.test(value);
 
 // Helper to safely extract user from Authorization header if present
 const getOptionalUser = (req) => {
@@ -14,22 +21,6 @@ const getOptionalUser = (req) => {
     return jwt.verify(token, process.env.JWT_SECRET);
   } catch (err) {
     return null;
-  }
-};
-
-// Helper: Calculate default SLA hours based on priority
-const getSLAHoursByPriority = (priority) => {
-  switch (priority) {
-    case "darurat":
-      return 24; // 1 day
-    case "tinggi":
-      return 48; // 2 days
-    case "normal":
-      return 72; // 3 days
-    case "rendah":
-      return 120; // 5 days
-    default:
-      return 72;
   }
 };
 
@@ -94,6 +85,7 @@ exports.getAll = async (req, res, next) => {
       is_escalated,
       unassigned,
       my_tasks,
+      needs_review,
       search,
       limit = 50,
       offset = 0,
@@ -114,7 +106,7 @@ exports.getAll = async (req, res, next) => {
              c.resolution_proof_url, c.resolution_notes, c.resolved_at,
              c.assigned_to, c.department_id,
              d.name as department_name, d.code as department_code,
-             officer.name as assigned_officer_name, officer.email as assigned_officer_email,
+             officer.name as assigned_officer_name, c.needs_review, c.suggested_priority,
              CASE WHEN c.is_anonymous = TRUE THEN NULL ELSE c.user_id END as user_id,
              CASE WHEN c.is_anonymous = TRUE THEN 'Anonim' ELSE u.name END as user_name,
              cat.name as category_name, cat.color as category_color,
@@ -184,13 +176,17 @@ exports.getAll = async (req, res, next) => {
       query += ` AND c.is_escalated = TRUE`;
     }
 
+    if (needs_review === "true") {
+      query += ` AND c.needs_review`;
+    }
+
     if (search && search.trim()) {
       query += ` AND (c.title ILIKE $${paramIndex} OR c.description ILIKE $${paramIndex} OR c.location_address ILIKE $${paramIndex})`;
       params.push(`%${search.trim()}%`);
       paramIndex++;
     }
 
-    query += ` GROUP BY c.id, cat.name, cat.color, d.name, d.code, officer.name, officer.email, u.name 
+    query += ` GROUP BY c.id, cat.name, cat.color, d.name, d.code, officer.name, u.name 
                ORDER BY 
                  CASE WHEN c.is_escalated = TRUE THEN 0 ELSE 1 END,
                  CASE WHEN c.sla_status = 'terlambat' THEN 0 
@@ -251,6 +247,9 @@ exports.getAll = async (req, res, next) => {
     if (is_escalated === "true") {
       countQuery += ` AND c.is_escalated = TRUE`;
     }
+    if (needs_review === "true") {
+      countQuery += ` AND c.needs_review`;
+    }
     if (search && search.trim()) {
       countQuery += ` AND (c.title ILIKE $${countParamIndex} OR c.description ILIKE $${countParamIndex} OR c.location_address ILIKE $${countParamIndex})`;
       countParams.push(`%${search.trim()}%`);
@@ -290,7 +289,7 @@ exports.getById = async (req, res, next) => {
              cat.name as category_name, cat.color as category_color,
              auto_cat.name as auto_category_name,
              d.name as department_name, d.code as department_code,
-             officer.name as assigned_officer_name, officer.email as assigned_officer_email, officer.phone as assigned_officer_phone,
+             officer.name as assigned_officer_name,
              u.name as user_name, u.email as user_email, u.phone as user_phone,
              resp.name as responder_name,
              (SELECT COUNT(*) FROM votes WHERE complaint_id = c.id AND vote_type = 'up') as up_vote_count,
@@ -313,17 +312,16 @@ exports.getById = async (req, res, next) => {
 
     const complaint = result.rows[0];
 
-    // Privacy protection for anonymous complaints
-    if (complaint.is_anonymous) {
-      const requestingUser = getOptionalUser(req);
-      const isOwner = requestingUser && requestingUser.userId === complaint.user_id;
-      const isStaff = requestingUser && ["admin", "supervisor", "petugas"].includes(requestingUser.role);
+    const requestingUser = getOptionalUser(req);
+    const isOwner = requestingUser && requestingUser.userId === complaint.user_id;
 
-      if (!isOwner && !isStaff) {
+    // Kontak pelapor hanya untuk staf dan pelapor itu sendiri, anonim atau tidak
+    if (!isOwner && !isStaffUser(requestingUser)) {
+      delete complaint.user_email;
+      delete complaint.user_phone;
+      if (complaint.is_anonymous) {
         complaint.user_id = null;
         complaint.user_name = "Anonim";
-        complaint.user_email = null;
-        complaint.user_phone = null;
       }
     }
 
@@ -352,6 +350,9 @@ exports.create = async (req, res, next) => {
 
   if (!title || !description) {
     return res.status(400).json({ error: "Judul dan deskripsi wajib diisi" });
+  }
+  if (!SLA_HOURS[priority]) {
+    return res.status(400).json({ error: "Nilai prioritas tidak valid" });
   }
 
   const cleanTitle = sanitizeInput(title);
@@ -389,16 +390,21 @@ exports.create = async (req, res, next) => {
     }
 
     // Calculate SLA
-    const slaHours = getSLAHoursByPriority(priority);
+    const slaHours = SLA_HOURS[priority];
+
+    // Prioritas pelapor bersifat sementara: petugas meninjau bila AI ragu atau tidak sependapat
+    const needsReview =
+      classification.needsHumanReview || classification.suggestedPriority !== priority;
 
     // Insert complaint with SLA and department
     const complaintResult = await client.query(
       `INSERT INTO complaints 
        (user_id, title, description, auto_category_id, category_id, department_id,
         confidence_score, location_address, location_lat, location_lng, image_url, 
-        is_anonymous, priority, sla_hours, sla_start_at, sla_deadline_at, sla_status)
+        is_anonymous, priority, sla_hours, sla_start_at, sla_deadline_at, sla_status,
+        needs_review, suggested_priority)
        VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, 
-               CURRENT_TIMESTAMP + ($13 || ' hours')::INTERVAL, 'aman')
+               CURRENT_TIMESTAMP + make_interval(hours => $13::int), 'aman', $14, $15)
        RETURNING *`,
       [
         userId,
@@ -414,6 +420,8 @@ exports.create = async (req, res, next) => {
         Boolean(is_anonymous),
         priority,
         slaHours,
+        needsReview,
+        classification.suggestedPriority,
       ]
     );
 
@@ -446,7 +454,7 @@ exports.create = async (req, res, next) => {
     );
 
     // Add initial history timeline entry
-    const initialTimelineNote = classification.needsHumanReview
+    const initialTimelineNote = needsReview
       ? "Laporan diajukan oleh warga (AI: klasifikasi perlu ditinjau petugas)"
       : "Laporan berhasil diajukan oleh warga";
 
@@ -566,6 +574,102 @@ exports.updateStatus = async (req, res, next) => {
 };
 
 /**
+ * PATCH /api/complaints/:id/triage
+ * Petugas menetapkan kategori dan prioritas akhir, lalu SLA dihitung ulang dari waktu lapor
+ */
+exports.triage = async (req, res, next) => {
+  const { id } = req.params;
+  const { priority, category } = req.body;
+
+  if (!SLA_HOURS[priority]) {
+    return res.status(400).json({ error: "Nilai prioritas tidak valid" });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const cat = await client.query("SELECT id, department_id FROM categories WHERE name = $1", [category]);
+    if (cat.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ error: "Kategori tidak valid" });
+    }
+
+    // Laporan yang sudah punya petugas tidak dipindah dinasnya lewat triase
+    const updated = await client.query(
+      `UPDATE complaints
+       SET priority = $1, category_id = $2, needs_review = FALSE,
+           department_id = CASE WHEN assigned_to IS NULL THEN $3 ELSE department_id END,
+           sla_hours = $4,
+           sla_deadline_at = sla_start_at + make_interval(hours => $4::int)
+       WHERE id = $5
+       RETURNING id, status, priority, category_id, department_id, sla_hours, sla_deadline_at`,
+      [priority, cat.rows[0].id, cat.rows[0].department_id, SLA_HOURS[priority], id]
+    );
+    if (updated.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "Pengaduan tidak ditemukan" });
+    }
+
+    await client.query(
+      `INSERT INTO complaint_history (complaint_id, status, note, changed_by, action_type, is_internal)
+       VALUES ($1, $2, $3, $4, 'triaged', FALSE)`,
+      [
+        id,
+        updated.rows[0].status,
+        `Ditinjau petugas: kategori ${category.replace("_", " ")}, prioritas ${priority}, target ${SLA_HOURS[priority]} jam`,
+        req.user.userId,
+      ]
+    );
+
+    await client.query("COMMIT");
+    res.json({ success: true, message: "Laporan selesai ditinjau", data: updated.rows[0] });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    next(error);
+  } finally {
+    client.release();
+  }
+};
+
+/**
+ * GET /api/complaints/nearby?lat=&lng=
+ * Laporan terbuka dalam radius 150 m, supaya warga mendukung laporan yang ada, bukan membuat duplikat
+ */
+exports.getNearby = async (req, res, next) => {
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  if (!req.query.lat || !req.query.lng || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180)) {
+    return res.status(400).json({ error: "Koordinat tidak valid" });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT * FROM (
+         SELECT c.id, c.title, c.status, c.created_at, c.location_address, cat.name AS category_name,
+                (SELECT COUNT(*) FROM votes v WHERE v.complaint_id = c.id AND v.vote_type = 'up')::int AS up_vote_count,
+                ROUND(12742000 * ASIN(LEAST(1, SQRT(
+                  POWER(SIN(RADIANS(c.location_lat::float8 - $1::float8) / 2), 2) +
+                  COS(RADIANS($1::float8)) * COS(RADIANS(c.location_lat::float8)) *
+                  POWER(SIN(RADIANS(c.location_lng::float8 - $2::float8) / 2), 2)
+                ))))::int AS distance_m
+         FROM complaints c
+         LEFT JOIN categories cat ON cat.id = c.category_id
+         WHERE c.status IN ('pending', 'diproses')
+           AND c.location_lat BETWEEN $1::float8 - 0.002 AND $1::float8 + 0.002
+       ) near
+       WHERE distance_m <= 150
+       ORDER BY distance_m
+       LIMIT 5`,
+      [lat, lng]
+    );
+    res.json({ success: true, data: result.rows });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * POST /api/complaints/:id/assign
  * Disposisi atau penugasan laporan ke departemen dan/atau petugas
  */
@@ -679,6 +783,10 @@ exports.addProgressNote = async (req, res, next) => {
     return res.status(400).json({ error: "Catatan progres wajib diisi" });
   }
 
+  if (proof_url && !isWebUrl(proof_url)) {
+    return res.status(400).json({ error: "Tautan bukti harus berupa alamat http atau https" });
+  }
+
   // Regular warga cannot create internal-only notes
   const safeIsInternal = userRole === "warga" ? false : Boolean(is_internal);
 
@@ -686,10 +794,14 @@ exports.addProgressNote = async (req, res, next) => {
   try {
     await client.query("BEGIN");
 
-    const check = await client.query("SELECT status FROM complaints WHERE id = $1", [id]);
+    const check = await client.query("SELECT status, user_id FROM complaints WHERE id = $1", [id]);
     if (check.rows.length === 0) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "Pengaduan tidak ditemukan" });
+    }
+    if (!isStaffUser(req.user) && check.rows[0].user_id !== userId) {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ error: "Hanya pelapor atau petugas yang dapat menambah catatan" });
     }
 
     const currentStatus = check.rows[0].status;
@@ -731,6 +843,9 @@ exports.resolve = async (req, res, next) => {
 
   if (!resolution_notes && !resolution_proof_url) {
     return res.status(400).json({ error: "Catatan penyelesaian atau bukti foto tindakan wajib diisi" });
+  }
+  if (resolution_proof_url && !isWebUrl(resolution_proof_url)) {
+    return res.status(400).json({ error: "Tautan bukti harus berupa alamat http atau https" });
   }
 
   const client = await pool.connect();
@@ -827,6 +942,15 @@ exports.reopen = async (req, res, next) => {
     if (check.rows.length === 0) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "Pengaduan tidak ditemukan" });
+    }
+
+    if (req.user.role === "warga" && check.rows[0].user_id !== userId) {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ error: "Hanya pelapor yang dapat membuka kembali laporan ini" });
+    }
+    if (check.rows[0].status !== "selesai") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "Hanya laporan berstatus selesai yang dapat dibuka kembali" });
     }
 
     // Set back to 'diproses'
@@ -1091,46 +1215,25 @@ exports.getComments = async (req, res, next) => {
 
     const result = await pool.query(
       `
-      SELECT c.*, u.name as user_name, u.role as user_role
+      SELECT c.*, u.name as user_name, u.role as user_role,
+             (comp.is_anonymous AND c.user_id = comp.user_id) as by_anonymous_reporter
       FROM comments c
       JOIN users u ON c.user_id = u.id
+      JOIN complaints comp ON c.complaint_id = comp.id
       WHERE c.complaint_id = $1
       ORDER BY c.created_at DESC
     `,
       [id]
     );
 
-    res.json({
-      success: true,
-      data: result.rows,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-/**
- * GET /api/complaints/:id/history
- */
-exports.getHistory = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-
-    const result = await pool.query(
-      `
-      SELECT h.*, u.name as changed_by_name
-      FROM complaint_history h
-      LEFT JOIN users u ON h.changed_by = u.id
-      WHERE h.complaint_id = $1
-      ORDER BY h.created_at DESC
-    `,
-      [id]
+    const viewer = getOptionalUser(req);
+    const data = result.rows.map(({ by_anonymous_reporter, ...comment }) =>
+      by_anonymous_reporter && !isStaffUser(viewer) && viewer?.userId !== comment.user_id
+        ? { ...comment, user_id: null, user_name: "Pelapor (Anonim)" }
+        : comment
     );
 
-    res.json({
-      success: true,
-      data: result.rows,
-    });
+    res.json({ success: true, data });
   } catch (error) {
     next(error);
   }
@@ -1271,12 +1374,12 @@ exports.reclassify = async (req, res, next) => {
       ]
     );
 
-    // Update auto_category_id and confidence_score
+    // Hasil baru hanya saran; petugas yang menetapkan lewat antrean tinjauan
     await pool.query(
       `UPDATE complaints 
-       SET auto_category_id = $1, confidence_score = $2, updated_at = CURRENT_TIMESTAMP
+       SET auto_category_id = $1, confidence_score = $2, suggested_priority = $4, needs_review = TRUE
        WHERE id = $3`,
-      [autoCategoryId, classification.confidence, complaint.id]
+      [autoCategoryId, classification.confidence, complaint.id, classification.suggestedPriority]
     );
 
     // Audit timeline entry

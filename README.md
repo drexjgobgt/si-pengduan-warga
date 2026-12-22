@@ -57,7 +57,7 @@ Dioptimalkan untuk layar ponsel (320px–430px) tanpa pergeseran horizontal (*ze
 - **Pelaporan Berbasis Peta & Bukti**: Penandaan titik lokasi dengan peta interaktif (Leaflet), alamat otomatis, dan unggah foto lampiran.
 - **Opsi Pelapor Anonim**: Melindungi identitas pelapor pada kartu laporan publik dan linimasa penanganan.
 - **Linimasa Kronologis**: Riwayat tahapan dari pelaporan, verifikasi, penugasan petugas, hingga bukti foto tindakan selesai.
-- **Keterbukaan SLA**: Menampilkan estimasi batas waktu penanganan secara transparan (12 jam hingga 168 jam sesuai tingkat urgensi).
+- **Keterbukaan SLA**: Menampilkan estimasi batas waktu penanganan secara transparan (24 jam hingga 120 jam sesuai tingkat urgensi).
 - **Pembukaan Kembali Laporan (Reopen)**: Warga dapat mengajukan pembukaan kembali jika kendala di lapangan belum tuntas.
 
 ### Manajemen Operasional & Penugasan (Admin & Petugas)

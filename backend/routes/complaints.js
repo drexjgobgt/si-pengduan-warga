@@ -16,6 +16,9 @@ router.get(
   complaintController.getSLASummary
 );
 
+// Kandidat duplikat di sekitar lokasi (harus sebelum /:id)
+router.get("/nearby", complaintController.getNearby);
+
 // Detail Complaint
 router.get("/:id", complaintController.getById);
 
@@ -39,6 +42,14 @@ router.patch(
   authenticateToken,
   authorizeRoles("admin", "supervisor", "petugas"),
   complaintController.updateStatus
+);
+
+// Tinjauan kategori & prioritas
+router.patch(
+  "/:id/triage",
+  authenticateToken,
+  authorizeRoles("admin", "supervisor", "petugas"),
+  complaintController.triage
 );
 
 // Disposition / Assignment
@@ -83,9 +94,6 @@ router.post("/:id/vote", authenticateToken, complaintController.vote);
 router.post("/:id/comments", authenticateToken, complaintController.addComment);
 router.get("/:id/comments", complaintController.getComments);
 router.delete("/:id/comments/:commentId", authenticateToken, complaintController.deleteComment);
-
-// Legacy History
-router.get("/:id/history", complaintController.getHistory);
 
 // Image upload routes
 router.post("/:id/upload", authenticateToken, upload.single("image"), uploadController.uploadImage);

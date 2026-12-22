@@ -56,7 +56,6 @@ export const complaintAPI = {
     api.post(`/complaints/${id}/comments`, { comment }),
   getComments: (id) => api.get(`/complaints/${id}/comments`),
   deleteComment: (id, commentId) => api.delete(`/complaints/${id}/comments/${commentId}`),
-  getHistory: (id) => api.get(`/complaints/${id}/history`),
   
   // New: Timeline, Disposisi & SLA
   getTimeline: (id) => api.get(`/complaints/${id}/timeline`),

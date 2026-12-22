@@ -91,6 +91,8 @@ CREATE TABLE complaints (
     category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
     auto_category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
     confidence_score DECIMAL(5,2),
+    needs_review BOOLEAN NOT NULL DEFAULT FALSE,
+    suggested_priority VARCHAR(20) CHECK (suggested_priority IN ('rendah', 'normal', 'tinggi', 'darurat')),
     location_address TEXT,
     location_lat DECIMAL(10,8),
     location_lng DECIMAL(11,8),
