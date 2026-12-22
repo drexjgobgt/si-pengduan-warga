@@ -100,8 +100,11 @@ function validateAndNormalizeLLMOutput(rawText, validCategories, validDepartment
   let needsHumanReview = Boolean(parsed.needsHumanReview);
 
   if (!allowedCatNames.includes(category)) {
-    // Hallucinated or unknown category -> route to 'lainnya' and flag for review
+    // Hallucinated or unknown category -> route to 'lainnya'
     category = "lainnya";
+  }
+  // 'lainnya' tidak punya dinas teknis dan sering jadi pelarian model yang keliru
+  if (category === "lainnya") {
     needsHumanReview = true;
   }
 
@@ -154,6 +157,38 @@ function validateAndNormalizeLLMOutput(rawText, validCategories, validDepartment
     reason: String(parsed.reason || "Klasifikasi otomatis oleh LLM").slice(0, 500),
     confidence,
     needsHumanReview,
+  };
+}
+
+/**
+ * JSON schema keluaran model; enum mencegah kategori atau dinas karangan
+ */
+function outputSchema(categories, departments) {
+  return {
+    type: "object",
+    properties: {
+      category: { enum: categories.map((c) => c.name) },
+      secondaryCategories: {
+        type: "array",
+        items: { enum: categories.map((c) => c.name) },
+        maxItems: 2,
+      },
+      suggestedDepartment: { enum: departments.map((d) => d.code) },
+      suggestedPriority: { enum: VALID_PRIORITIES },
+      reason: { type: "string", maxLength: 300 },
+      confidence: { type: "integer", minimum: 0, maximum: 100 },
+      needsHumanReview: { type: "boolean" },
+    },
+    required: [
+      "category",
+      "secondaryCategories",
+      "suggestedDepartment",
+      "suggestedPriority",
+      "reason",
+      "confidence",
+      "needsHumanReview",
+    ],
+    additionalProperties: false,
   };
 }
 
@@ -227,6 +262,7 @@ FORMAT KELUARAN WAJIB JSON (HANYA JSON murni, tanpa pengantar atau markdown lain
       temperature: 0.1, // Rendah untuk konsistensi klasifikasi terstruktur
       max_tokens: KIOSAPI_CONFIG.classificationMaxTokens,
       jsonMode: true,
+      schema: outputSchema(categories, departments),
     });
 
     const validated = validateAndNormalizeLLMOutput(
@@ -349,4 +385,5 @@ module.exports = {
   recordFeedback,
   getClassificationStats,
   validateAndNormalizeLLMOutput,
+  outputSchema,
 };

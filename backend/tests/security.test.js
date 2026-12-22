@@ -17,10 +17,3 @@ test("Security - Frontend API client never references secret KIOSAPI_API_KEY", (
 
   assert.ok(!frontendApiContent.includes("KIOSAPI_API_KEY"));
 });
-
-test("Security - Chat message length is strictly bounded", () => {
-  const maxAllowed = 500;
-  const oversizedMessage = "a".repeat(501);
-
-  assert.ok(oversizedMessage.length > maxAllowed);
-});

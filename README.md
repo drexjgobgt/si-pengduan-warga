@@ -21,25 +21,24 @@ Aplikasi ini menghubungkan masyarakat dengan instansi Organisasi Perangkat Daera
 
 ## Pratinjau Antarmuka
 
-### 1. Beranda & Daftar Laporan (Desktop Full-Width)
-Tata letak fluid hingga lebar 1720px dengan pembagian kolom adaptif, baris filter terpadu, dan kartu laporan yang terstruktur rapi.
+### 1. Melapor dan Melacak (HP)
+Tulis masalahnya, tunjuk tempatnya, periksa, kirim. Laporan langsung mendapat nomor dan halaman sendiri dengan batang tenggat.
+
+![Melapor dan melacak di HP](./assets/images/mobile.png)
+
+### 2. Beranda (Desktop)
 
 ![Beranda Desktop](./assets/images/dashboard.png)
 
-### 2. Statistik & Tren Interaktif
-Grafik linier formal berbasis Recharts untuk memantau volume aduan masuk, laporan selesai, antrean proses, dan keterlambatan SLA dengan rentang waktu 7 hari hingga 12 bulan.
+### 3. Statistik & Tren Interaktif
+Jumlah laporan masuk dan selesai menurut tanggal (7 hari sampai 12 bulan), kinerja tiap dinas, serta rincian menurut jenis masalah dan status.
 
 ![Statistik dan Tren](./assets/images/statistics.png)
 
-### 3. Kinerja Penanganan & Komparasi Antar-OPD
-Metrik rata-rata durasi penyelesaian (jam), rasio kepatuhan target SLA, serta diagram batang horizontal yang dapat diurutkan berdasarkan beban kerja atau tingkat ketuntasan.
+### 4. Operasional (Admin & Supervisor)
+Antrean laporan yang belum ditugaskan atau dieskalasi, beban kerja petugas, dan ketepatan waktu tiap dinas.
 
-![Kinerja OPD](./assets/images/performance.png)
-
-### 4. Tampilan Mobile & Drawer Navigasi
-Dioptimalkan untuk layar ponsel (320px–430px) tanpa pergeseran horizontal (*zero overflow*), dilengkapi menu drawer samping dan kontrol formulir yang mudah disentuh.
-
-![Tampilan Mobile](./assets/images/mobile.png)
+![Operasional](./assets/images/performance.png)
 
 ---
 
@@ -51,13 +50,15 @@ Dioptimalkan untuk layar ponsel (320px–430px) tanpa pergeseran horizontal (*ze
   - *FAQ Publik Terbuka*: Siapapun (termasuk pengunjung belum login) dapat menanyakan panduan pelaporan, penjelasan 9 kategori, arti status, dan estimasi waktu penanganan SLA.
   - *Pelacakan Laporan Pribadi Terverifikasi*: Khusus warga yang telah login (JWT), asisten dapat melacak laporan pengaduan pribadi secara langsung dan aman tanpa membocorkan data warga lain.
 - **Ambang Batas Keyakinan (*Confidence Guardrail*)**: Aduan dengan keyakinan rendah (<60%) atau berkategori ambigu otomatis ditandai untuk diverifikasi langsung oleh petugas (`needsHumanReview`).
+- **Simpan Dulu, AI Menyusul**: Laporan disimpan dan mendapat nomor tanpa menunggu AI. Kategori dan dinas diisi di latar, dan keputusan petugas tidak pernah ditimpa.
 - **Resiliensi Pengaduan**: Jika layanan AI offline atau kuota habis, laporan warga **tetap berhasil disimpan** dengan penandaan verifikasi manual petugas tanpa mematikan sistem.
 
 ### Pelayanan Publik (Warga)
 - **Pelaporan Berbasis Peta & Bukti**: Penandaan titik lokasi dengan peta interaktif (Leaflet), alamat otomatis, dan unggah foto lampiran.
+- **Tautan per Laporan**: Tiap laporan punya alamat `/laporan/<nomor>` yang bisa dibagikan dan dibuka tanpa login.
 - **Opsi Pelapor Anonim**: Melindungi identitas pelapor pada kartu laporan publik dan linimasa penanganan.
 - **Linimasa Kronologis**: Riwayat tahapan dari pelaporan, verifikasi, penugasan petugas, hingga bukti foto tindakan selesai.
-- **Keterbukaan SLA**: Menampilkan estimasi batas waktu penanganan secara transparan (12 jam hingga 168 jam sesuai tingkat urgensi).
+- **Keterbukaan SLA**: Menampilkan estimasi batas waktu penanganan secara transparan (24 jam hingga 120 jam sesuai tingkat urgensi).
 - **Pembukaan Kembali Laporan (Reopen)**: Warga dapat mengajukan pembukaan kembali jika kendala di lapangan belum tuntas.
 
 ### Manajemen Operasional & Penugasan (Admin & Petugas)
@@ -65,10 +66,11 @@ Dioptimalkan untuk layar ponsel (320px–430px) tanpa pergeseran horizontal (*ze
 - **Disposisi Cepat ke OPD & Petugas**: Penugasan laporan ke dinas terkait dan petugas lapangan disertai pemantauan beban kerja aktif.
 - **Tab Khusus Petugas ("Tugas Saya")**: Antarmuka kerja bagi petugas untuk memperbarui progres, mencatat tindakan lapangan, dan mengunggah foto bukti penyelesaian.
 - **Klasifikasi Ulang AI**: Tombol klasifikasi ulang bagi staf operasional jika deskripsi aduan diperbarui.
+- **Arsip, Bukan Hapus**: Hanya admin yang bisa mengarsipkan laporan. Riwayat dan bukti tetap tersimpan.
 - **Audit Trail Pengalihan**: Pencatatan riwayat perpindahan tugas dan catatan internal antar-petugas.
 
 ### Analisis Data & Aksesibilitas
-- **Grafik Tren Garis Linier**: Pilihan rentang waktu (7 Hari, 30 Hari, 90 Hari, 12 Bulan) dan opsi toggle kurva interpolasi halus vs garis linier presisi.
+- **Grafik Masuk dan Selesai**: Pilihan rentang waktu 7 hari, 30 hari, 90 hari, dan 12 bulan.
 - **Tabel Data Alternatif**: Mode tabel data terstruktur untuk pembaca layar (*screen reader*) sesuai standar aksesibilitas WCAG 2.1 AA.
 - **Peta Kepadatan Spasial (Heatmap)**: Pemetaan sebaran konsentrasi masalah lingkungan di seluruh wilayah administratif.
 
@@ -78,7 +80,7 @@ Dioptimalkan untuk layar ponsel (320px–430px) tanpa pergeseran horizontal (*ze
 
 ### Frontend
 - **React 18** (`react-scripts`)
-- **Tailwind CSS 3** (Sistem token warna *Civic Navy*, *Azure*, dan semantik status)
+- **Tailwind CSS 3** (token warna hijau papan jalan, tinta, dan status)
 - **Recharts 2.15** (Visualisasi data analitik)
 - **React Leaflet & Leaflet** (Peta spasial dan geolokasi)
 - **Lucide React** (Ikon antarmuka)
@@ -254,12 +256,14 @@ KIOSAPI_CHAT_MAX_TOKENS=600
 | | `POST` | `/api/auth/forgot-password` | Publik | Permintaan tautan/kode atur ulang kata sandi |
 | | `POST` | `/api/auth/reset-password` | Publik | Konfirmasi pengaturan ulang kata sandi baru |
 | **Pengaduan** | `GET` | `/api/complaints` | Publik / Login | Daftar laporan publik dengan filter kategori & status |
-| | `POST` | `/api/complaints` | Login / Warga | Pengajuan laporan baru (+ klasifikasi otomatis LLM) |
+| | `POST` | `/api/complaints` | Login / Warga | Pengajuan laporan baru (klasifikasi LLM menyusul di latar) |
 | | `GET` | `/api/complaints/:id` | Publik / Login | Detail lengkap laporan, lokasi, & linimasa riwayat |
 | | `PATCH`| `/api/complaints/:id/status` | Petugas / Admin | Pembaruan status penanganan & unggah foto bukti |
 | | `POST` | `/api/complaints/:id/assign` | Admin | Disposisi penugasan ke dinas OPD & petugas |
 | | `POST` | `/api/complaints/:id/reopen` | Pelapor Asli | Pengajuan pembukaan kembali laporan yang belum tuntas |
 | | `POST` | `/api/complaints/:id/reclassify` | Petugas / Admin | Klasifikasi ulang AI jika deskripsi laporan diubah |
+| | `PATCH` | `/api/complaints/:id/triage` | Petugas / Admin | Tetapkan kategori dan prioritas hasil tinjauan |
+| | `DELETE` | `/api/complaints/:id` | Admin | Arsipkan laporan |
 | **AI Chatbot** | `POST` | `/api/chat/message` | Publik / Login | Kirim pesan ke Citizen Chatbot (FAQ publik / lacak aduan) |
 | | `GET` | `/api/chat/status` | Publik | Status kesiapan asisten AI, model aktif, & kuota |
 | | `GET` | `/api/chat/faq-topics` | Publik | Daftar topik pertanyaan populer yang sering diajukan |
@@ -281,7 +285,7 @@ cd backend
 npm test
 ```
 
-Rangkaian pengujian mencakup 17 skenario:
+Rangkaian pengujian mencakup 35 skenario. Sebagian membutuhkan PostgreSQL uji (`TEST_DB_NAME` berakhiran `_test`, `TEST_DB_PASSWORD`) dan dilewati jika tidak ada:
 - Pemanggilan Kios API dan penegakan kebijakan Free-Only.
 - Sanitasi API key agar tidak bocor ke log atau pesan galat.
 - Parsing dan validasi keluaran terstruktur model klasifikasi.
@@ -295,6 +299,8 @@ Rangkaian pengujian mencakup 17 skenario:
 ---
 
 ## Akun Demo Bawaan
+
+Hanya untuk komputer sendiri. Ganti semua kata sandi ini sebelum aplikasi dibuka ke internet.
 
 | Peran | Alamat Email | Kata Sandi | Akses Utama |
 |:---|:---|:---|:---|

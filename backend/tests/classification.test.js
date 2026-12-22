@@ -169,3 +169,19 @@ test("Classification - Provider failure safely returns fallback without crashing
   // Verification: Keyword matching is NOT quietly invoked!
   assert.notStrictEqual(fallback.modelVersion, "keyword-v1.0");
 });
+
+// Di set sulit, model lokal sering salah ke 'lainnya' dengan confidence 70-90.
+test("Classification - Kategori 'lainnya' selalu ditinjau walau model yakin", () => {
+  const result = validateAndNormalizeLLMOutput(
+    JSON.stringify({
+      category: "lainnya",
+      suggestedDepartment: "KELURAHAN",
+      suggestedPriority: "normal",
+      confidence: 90,
+      needsHumanReview: false,
+    }),
+    MOCK_CATEGORIES,
+    MOCK_DEPARTMENTS
+  );
+  assert.strictEqual(result.needsHumanReview, true);
+});

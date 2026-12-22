@@ -30,6 +30,16 @@ const KIOSAPI_CONFIG = {
   get chatMaxTokens() {
     return parseInt(process.env.KIOSAPI_CHAT_MAX_TOKENS, 10) || 600;
   },
+  // Cadangan opsional: server OpenAI-compatible milik sendiri (llama.cpp / Ollama)
+  get fallbackBaseUrl() {
+    return (process.env.LLM_FALLBACK_BASE_URL || "").replace(/\/+$/, "");
+  },
+  get fallbackModel() {
+    return process.env.LLM_FALLBACK_MODEL || "local";
+  },
+  get fallbackTimeoutMs() {
+    return parseInt(process.env.LLM_FALLBACK_TIMEOUT_MS, 10) || 60000;
+  },
   get dailyRequestLimit() {
     return parseInt(process.env.KIOSAPI_DAILY_REQUEST_LIMIT, 10) || 200;
   },
@@ -95,7 +105,7 @@ function getUsageStats() {
  * @param {boolean} [options.jsonMode=false] - Request JSON format if supported
  * @returns {Promise<{content: string, model: string, usage?: object}>}
  */
-async function callKiosChatCompletion({
+async function callKiosPrimary({
   model,
   messages,
   temperature = 0.2,
@@ -111,13 +121,12 @@ async function callKiosChatCompletion({
 
   // Enforce Free-Only check if enabled
   if (KIOSAPI_CONFIG.freeOnly) {
-    const targetModel = (model || "").toLowerCase();
-    // In KiosAPI / OpenRouter ecosystems, free models usually contain ':free' or 'free' in ID
-    // If strict free-only is enabled and model doesn't specify free, warn or verify
-    const isFreeDesignated = targetModel.includes("free");
-    if (!isFreeDesignated && !process.env.KIOSAPI_ALLOW_UNVERIFIED_MODELS) {
-      // If user specifically provided a model without ':free' but set freeOnly=true,
-      // allow if user explicitly configured it, but log a sanitized warning.
+    const targetModel = model || KIOSAPI_CONFIG.classificationModel;
+    if (!/(^|[-:/])free$/i.test(targetModel)) {
+      const error = new Error(`Model "${targetModel}" ditolak karena KIOSAPI_FREE_ONLY aktif.`);
+      error.code = "PAID_MODEL_BLOCKED";
+      error.isConfigError = true;
+      throw error;
     }
   }
 
@@ -207,6 +216,51 @@ async function callKiosChatCompletion({
     }
 
     throw err;
+  }
+}
+
+/**
+ * Panggil server lokal. Skema JSON dipaksa oleh server, jadi keluaran selalu bisa diurai.
+ */
+async function callLocalFallback({ messages, temperature = 0.2, max_tokens = 500, schema }) {
+  const response = await fetch(`${KIOSAPI_CONFIG.fallbackBaseUrl}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: KIOSAPI_CONFIG.fallbackModel,
+      messages,
+      temperature,
+      max_tokens,
+      chat_template_kwargs: { enable_thinking: false },
+      ...(schema
+        ? { response_format: { type: "json_schema", json_schema: { name: "keluaran", strict: true, schema } } }
+        : {}),
+    }),
+    signal: AbortSignal.timeout(KIOSAPI_CONFIG.fallbackTimeoutMs),
+  });
+  if (!response.ok) throw new Error(`LLM cadangan merespons dengan status ${response.status}`);
+  const data = await response.json();
+  return {
+    content: (data.choices?.[0]?.message?.content || "").trim(),
+    model: `local/${KIOSAPI_CONFIG.fallbackModel}`,
+    usage: data.usage || null,
+  };
+}
+
+/**
+ * Provider utama dulu, lalu server lokal bila dikonfigurasi. Error utama tetap yang dilaporkan.
+ */
+async function callKiosChatCompletion(options) {
+  try {
+    return await callKiosPrimary(options);
+  } catch (primaryError) {
+    if (!KIOSAPI_CONFIG.fallbackBaseUrl) throw primaryError;
+    try {
+      return await callLocalFallback(options);
+    } catch (fallbackError) {
+      console.warn("LLM cadangan gagal:", fallbackError.message);
+      throw primaryError;
+    }
   }
 }
 

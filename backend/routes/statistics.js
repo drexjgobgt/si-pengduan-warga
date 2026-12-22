@@ -51,21 +51,21 @@ router.get("/", async (req, res, next) => {
       slaResult,
     ] = await Promise.all([
       pool.query("SELECT * FROM complaint_stats"),
-      pool.query("SELECT COUNT(*) as total FROM complaints"),
+      pool.query("SELECT COUNT(*) as total FROM active_complaints"),
       pool.query(
-        "SELECT AVG(confidence_score) as avg_conf FROM complaints WHERE confidence_score IS NOT NULL"
+        "SELECT AVG(confidence_score) as avg_conf FROM active_complaints WHERE confidence_score IS NOT NULL"
       ),
       pool.query(`
         SELECT 
           status,
           COUNT(*) as count
-        FROM complaints
+        FROM active_complaints
         GROUP BY status
         ORDER BY count DESC
       `),
       pool.query(`
         SELECT COUNT(*) as count 
-        FROM complaints 
+        FROM active_complaints 
         WHERE created_at >= NOW() - INTERVAL '7 days'
       `),
       pool.query(`
@@ -77,8 +77,11 @@ router.get("/", async (req, res, next) => {
             NULLIF(COUNT(*)::NUMERIC, 0)) * 100, 
             2
           ) as accuracy_percentage
-        FROM complaints
-        WHERE category_id IS NOT NULL AND auto_category_id IS NOT NULL
+        FROM active_complaints
+        WHERE auto_category_id IS NOT NULL AND EXISTS (
+          SELECT 1 FROM complaint_history h
+          WHERE h.complaint_id = active_complaints.id AND h.action_type = 'triaged'
+        )
       `),
       pool.query(`
         SELECT
@@ -89,7 +92,7 @@ router.get("/", async (req, res, next) => {
           COUNT(*) FILTER (WHERE status = 'selesai' AND sla_status = 'selesai_tepat_waktu') AS on_time_count,
           COUNT(*) FILTER (WHERE status = 'selesai' AND sla_status = 'selesai_terlambat') AS late_resolved_count,
           COUNT(*) FILTER (WHERE status = 'selesai') AS total_resolved
-        FROM complaints
+        FROM active_complaints
       `),
     ]);
 
@@ -127,7 +130,7 @@ router.get("/monthly", async (req, res, next) => {
         TO_CHAR(created_at, 'YYYY-MM') as month,
         COUNT(*) as count,
         COUNT(CASE WHEN status = 'selesai' THEN 1 END) as resolved
-      FROM complaints
+      FROM active_complaints
       WHERE created_at >= NOW() - INTERVAL '12 months'
       GROUP BY month
       ORDER BY month DESC
@@ -198,15 +201,15 @@ router.get("/trends", async (req, res, next) => {
           COUNT(DISTINCT c_act.id) AS proses,
           COUNT(DISTINCT c_late.id) AS terlambat
         FROM month_series ms
-        LEFT JOIN complaints c_in 
+        LEFT JOIN active_complaints c_in 
           ON DATE_TRUNC('month', c_in.created_at) = ms.m_start ${getFilterClause("c_in")}
-        LEFT JOIN complaints c_out 
+        LEFT JOIN active_complaints c_out 
           ON c_out.status = 'selesai' 
           AND DATE_TRUNC('month', COALESCE(c_out.resolved_at, c_out.updated_at)) = ms.m_start ${getFilterClause("c_out")}
-        LEFT JOIN complaints c_act 
+        LEFT JOIN active_complaints c_act 
           ON c_act.status IN ('pending', 'diproses') 
           AND DATE_TRUNC('month', c_act.created_at) <= ms.m_start ${getFilterClause("c_act")}
-        LEFT JOIN complaints c_late 
+        LEFT JOIN active_complaints c_late 
           ON c_late.sla_status = 'terlambat' 
           AND DATE_TRUNC('month', c_late.created_at) <= ms.m_start ${getFilterClause("c_late")}
         GROUP BY ms.m_start
@@ -233,15 +236,15 @@ router.get("/trends", async (req, res, next) => {
           COUNT(DISTINCT c_act.id) AS proses,
           COUNT(DISTINCT c_late.id) AS terlambat
         FROM date_series ds
-        LEFT JOIN complaints c_in 
+        LEFT JOIN active_complaints c_in 
           ON c_in.created_at::date = ds.day ${getFilterClause("c_in")}
-        LEFT JOIN complaints c_out 
+        LEFT JOIN active_complaints c_out 
           ON c_out.status = 'selesai' 
           AND COALESCE(c_out.resolved_at, c_out.updated_at)::date = ds.day ${getFilterClause("c_out")}
-        LEFT JOIN complaints c_act 
+        LEFT JOIN active_complaints c_act 
           ON c_act.status IN ('pending', 'diproses') 
           AND c_act.created_at::date <= ds.day ${getFilterClause("c_act")}
-        LEFT JOIN complaints c_late 
+        LEFT JOIN active_complaints c_late 
           ON c_late.sla_status = 'terlambat' 
           AND c_late.created_at::date <= ds.day ${getFilterClause("c_late")}
         GROUP BY ds.day
@@ -303,7 +306,7 @@ router.get("/performance", async (req, res, next) => {
           ROUND(MIN(EXTRACT(EPOCH FROM (COALESCE(resolved_at, updated_at) - created_at)) / 3600)::numeric, 1) as min_resolution_hours,
           ROUND(MAX(EXTRACT(EPOCH FROM (COALESCE(resolved_at, updated_at) - created_at)) / 3600)::numeric, 1) as max_resolution_hours,
           COUNT(*) as resolved_sample_count
-        FROM complaints c
+        FROM active_complaints c
         ${filterDept ? "WHERE c.department_id = $1 AND c.status = 'selesai'" : "WHERE c.status = 'selesai'"}
       `, params),
 
@@ -318,7 +321,7 @@ router.get("/performance", async (req, res, next) => {
             NULLIF(COUNT(*)::NUMERIC, 0)) * 100, 
             1
           ) as on_time_pct
-        FROM complaints c
+        FROM active_complaints c
         ${filterDept ? "WHERE c.department_id = $1 AND c.status = 'selesai'" : "WHERE c.status = 'selesai'"}
       `, params),
 
@@ -338,7 +341,7 @@ router.get("/performance", async (req, res, next) => {
             AVG(CASE WHEN c.status = 'selesai' THEN EXTRACT(EPOCH FROM (COALESCE(c.resolved_at, c.updated_at) - c.created_at))/3600 END)::numeric, 1
           ) as avg_hours
         FROM departments d
-        LEFT JOIN complaints c ON c.department_id = d.id
+        LEFT JOIN active_complaints c ON c.department_id = d.id
         GROUP BY d.id, d.name, d.code
         ORDER BY total_complaints DESC
       `),
@@ -349,7 +352,7 @@ router.get("/performance", async (req, res, next) => {
           priority,
           COUNT(*) as count,
           COUNT(CASE WHEN status = 'selesai' THEN 1 END) as resolved_count
-        FROM complaints c
+        FROM active_complaints c
         ${deptWhere}
         GROUP BY priority
       `, params),

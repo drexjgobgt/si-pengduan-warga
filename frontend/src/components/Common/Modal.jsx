@@ -36,6 +36,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md" }) => {
           <h2 className="text-xl font-bold text-gray-800">{title}</h2>
           <button
             onClick={onClose}
+            aria-label="Tutup"
             className="p-2 hover:bg-gray-100 rounded-lg transition"
           >
             <X className="w-5 h-5" />

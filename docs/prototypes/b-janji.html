@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIPW arah B: Papan janji</title>
+<meta name="claude:search" content="Prototipe aplikasi laporan warga yang menampilkan setiap laporan sebagai janji pemerintah dengan sisa waktu. Tampilannya memakai kertas formulir rangkap merah muda, kuning, dan putih. Data contoh.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap"><link rel="stylesheet" href="base.css"><style>
+:root{color-scheme:light;--pink:#ffc2d4;--yellow:#ffe98a;--ink:#1b2a8c;--deep:#111c66;--red:#c0123c;--paper:#fff}
+body{font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--deep);background:var(--pink)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;max-width:1240px;margin:auto}
+header button{font-weight:700}.home-link{font:800 20px/1 Anybody,Arial;font-stretch:90%}
+.cta{background:var(--ink);color:#fff;padding:10px 20px;font-weight:700;border-radius:4px;text-align:center}.cta:hover{background:var(--deep)}
+.top{max-width:1240px;margin:auto;padding:20px 16px 32px;display:grid;gap:24px}
+h1{font:850 clamp(38px,7.2vw,80px)/1.03 Anybody,Impact,sans-serif;font-stretch:78%;letter-spacing:-.015em;text-wrap:balance}
+.track{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:end;max-width:460px}.track label{grid-column:1/-1;font-weight:700;margin-bottom:6px}
+input:not([type=checkbox]),select,textarea{background:#fff;border:2px solid var(--ink);border-radius:4px;padding:10px 12px}
+#trackmsg{grid-column:1/-1;color:var(--red);font-weight:700;min-height:26px}
+.board{background:var(--paper);padding:28px 0 56px}.board>*{max-width:1240px;margin-inline:auto;padding-inline:16px}
+h2{font:800 26px/1.1 Anybody,Arial;font-stretch:85%;margin-bottom:12px!important}
+.row{display:grid;gap:2px 20px;width:100%;padding:14px 0;border-top:2px solid var(--ink)}
+.row b{font-size:19px;line-height:1.25}.row small{font-size:15px;color:#3d478a}
+.bar{display:block;height:34px;position:relative;background:#e6e9fb;margin-top:8px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--yellow)}.bar span{position:absolute;inset:0 10px;display:flex;align-items:center;font-weight:700;font-size:16px}
+.late .bar i{background:var(--red)}.late .bar span{color:#fff}.done .bar i{background:#c9d0f5}
+.row:hover b{text-decoration:underline;text-underline-offset:4px}
+.slip{max-width:680px;margin:12px auto 64px;padding:28px 20px 32px;background:#fff;position:relative;box-shadow:8px 8px 0 var(--yellow),16px 16px 0 #f58fae}
+.baru .slip h1,.detail .slip h1{font-size:clamp(32px,6vw,48px)}
+label{display:block;font-weight:700;margin:18px 0 6px}.pick{height:230px;border:2px solid var(--ink);margin-top:10px;position:relative}
+.land{fill:#f4f5ff}.park{fill:#dfe3fa}.blk{fill:#e6e9fb}.river{fill:none;stroke:#b9c3f2;stroke-width:7}.road{stroke:#fff;stroke-width:4}.lbl{fill:var(--deep)}.x{stroke:var(--red);stroke-width:1.6;stroke-linecap:round}
+.near{background:var(--yellow);padding:14px;margin-top:12px;display:grid;gap:6px}.near button,.sup{border:2px solid var(--ink);background:#fff;font-weight:700;padding:8px 16px;border-radius:4px;text-align:center}
+.err{color:var(--red);font-weight:700;margin-top:12px}#guess{display:block;min-height:26px;font-weight:700;color:var(--ink)}.slip .cta{width:100%;min-height:54px;font-size:18px;margin-top:16px}
+.no{font:900 clamp(76px,22vw,150px)/.85 Anybody,Impact;font-stretch:75%;color:var(--ink);letter-spacing:-.02em;margin:8px 0 18px;font-variant-numeric:tabular-nums}
+.log{margin-top:22px}.log li{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:10px 0;border-top:1px solid #1b2a8c44}.log time{color:#3d478a;font-size:15px}
+#toast{background:var(--deep);color:#fff;border-radius:4px;font-weight:700}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(min-width:900px){.top{grid-template-columns:1.7fr 1fr;align-items:end;padding-block:36px 44px}.row{grid-template-columns:1fr 1fr;align-items:center}.row .bar{grid-column:2;grid-row:1/3;margin:0;height:44px}.slip{padding:44px 48px 48px}}
+</style></head><body><header><button class="home-link" data-go="home">SIPW Kelurahan</button><button class="cta" data-act="start">Buat laporan</button></header><main class="home"></main><div id="toast" role="status"></div><script src="shared.js"></script><script>
+const cls = (r) => (r.s === "selesai" ? "done" : left(r) < 0 ? "late" : "");
+const bar = (r) => `<span class="bar"><i style="width:${Math.min(100, (r.h / r.d) * 100)}%"></i><span>${promise(r)}${r.s === "selesai" ? "" : ` dari janji ${r.d} jam`}</span></span>`;
+const row = (r) => `<li><button class="row ${cls(r)}" data-go="detail-${r.id}"><b>${esc(r.t)}</b><small>${CATS[r.c][1]}, ${esc(r.l)}</small>${bar(r)}</button></li>`;
+const VIEW = {
+  home: () => { const late = REPORTS.filter((r) => cls(r) === "late").length, open = REPORTS.filter((r) => r.s !== "selesai").length; return `<section class="top"><h1 tabindex="-1">${open} janji perbaikan berjalan, dan ${late} sudah lewat waktu</h1><form class="track"><label for="track">Sudah punya nomor laporan?</label><input id="track" inputmode="numeric" placeholder="2417" autocomplete="off"><button class="cta">Cek</button><p id="trackmsg" role="alert"></p></form></section><section class="board"><h2>Yang harus dibereskan</h2><ul>${sorted().filter((r) => r.s !== "selesai").map(row).join("")}</ul><h2 style="margin-top:36px">Yang sudah ditepati</h2><ul>${sorted().filter((r) => r.s === "selesai").map(row).join("")}</ul></section>`; },
+  baru: () => `<section class="slip"><h1 tabindex="-1">Formulir laporan</h1><label for="text">Apa yang terjadi?</label><textarea id="text" rows="4" placeholder="Misalnya: lampu jalan mati sejak Senin">${esc(F.text)}</textarea><span id="guess" aria-live="polite"></span>${placeField()}<div class="pick">${mapSvg(F.x == null ? "" : `<path class="x" d="M${F.x - 3} ${F.y - 3}l6 6m0-6l-6 6"/>`)}</div>${nearBox()}${anonField()}${errBox()}<button class="cta" data-act="send">Kirim laporan</button></section>`,
+  detail: (r) => `<section class="slip"><p>Nomor laporan</p><p class="no">${r.id}</p><h1 tabindex="-1">${esc(r.t)}</h1><p style="margin:10px 0 14px">${esc(r.desc)} (${esc(r.l)})</p><div class="${cls(r)}">${bar(r)}</div><p style="margin-top:12px"><strong>${stage(r)}.</strong> Penanggung jawab: ${CATS[r.c][1]}.</p><button class="sup" style="margin-top:16px" data-act="${r.s === "selesai" ? "reopen" : "support"}" data-id="${r.id}">${r.s === "selesai" ? "Belum beres, buka lagi" : `Dukung laporan ini (${r.n})`}</button><ol class="log">${[...r.log].reverse().map((l) => `<li><time>${l[1]}</time><span>${esc(l[0])}</span></li>`).join("")}</ol></section>`,
+};
+</script></body></html>
