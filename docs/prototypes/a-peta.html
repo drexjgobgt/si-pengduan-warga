@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIPW arah A: Peta kampung</title>
+<meta name="claude:search" content="Prototipe aplikasi laporan warga yang dibuka langsung sebagai peta kampung. Laporan tampil sebagai rambu kuning, dan warga menaruh titik di peta untuk melapor. Data contoh.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap"><link rel="stylesheet" href="base.css"><style>
+:root{color-scheme:light;--ink:#16181d;--sign:#ffc800;--road:#fff;--land:#e4e2da;--water:#8cc4de;--late:#c4161c;--ok:#00664f}
+body{font:16px/1.45 Overpass,Arial,sans-serif;color:var(--ink);background:var(--land)}
+main{height:100dvh;position:relative;overflow:hidden}
+.canvas{position:absolute;inset:0}
+.land{fill:var(--land)}.park{fill:#b9d3a0}.blk{fill:#d2cfc4}.river{fill:none;stroke:var(--water);stroke-width:7}
+.road{stroke:#c9c5b8;stroke-width:4}.road.in{stroke:#fff;stroke-width:3.2}.lbl{fill:#4a4d52;paint-order:stroke;stroke:#fff;stroke-width:.7px}
+.pin{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);display:grid;place-items:center;min-height:0;padding:0}
+.pin::before{content:"";position:absolute;inset:5px;background:var(--sign);border:2.5px solid var(--ink);border-radius:5px;transform:rotate(45deg);transition:.15s}
+.pin.late::before{background:var(--late)}.pin.late{color:#fff}.pin.ok::before{background:#fff}.pin .ic{position:relative;width:19px}
+.pin:hover::before,.pin[aria-current]::before{inset:0}.pin[aria-current]{z-index:3}
+.brand{position:absolute;z-index:4;top:16px;left:16px;background:var(--ok);color:#fff;border:2px solid #fff;outline:2px solid var(--ok);border-radius:8px;padding:9px 16px 6px;font-weight:800;font-size:18px;line-height:1.2;min-height:44px}
+.sheet{position:absolute;z-index:5;background:#fff;left:0;right:0;bottom:0;max-height:58dvh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px 24px;box-shadow:0 -1px 0 #16181d33}
+.baru .sheet{max-height:66dvh}
+h1{font-weight:900;font-size:27px;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--sign);border:2.5px solid var(--ink);border-radius:10px;font-weight:800;font-size:18px;min-height:56px;padding:8px 16px;margin-top:14px;text-align:center}.go:hover{background:#ffdb4d}
+.list li+li{border-top:1px solid #16181d22}.list button{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;width:100%;padding:12px 0}
+.list b{display:block;line-height:1.25}.list small{font-size:14px;color:#50545b}.time{font-weight:800;font-size:15px;text-align:right}.late{color:var(--late)}.ok{color:var(--ok)}.pin.ok{color:var(--ink)}
+.list{margin-top:12px}label{display:block;font-weight:800;margin:14px 0 6px}textarea,select{border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:#fff}
+.near{background:var(--sign);border-radius:10px;padding:14px;margin-top:14px;display:grid;gap:6px}.near button{background:var(--ink);color:#fff;border-radius:8px;padding:10px 14px;font-weight:700;text-align:center}
+.chk{font-weight:600}.err{color:var(--late);font-weight:700;margin-top:10px}#guess{min-height:24px;color:var(--ok);font-weight:700;display:block}
+.back{font-weight:800;padding:0;text-decoration:underline;text-underline-offset:4px}
+.big{font-weight:900;font-size:22px;margin:12px 0 2px}.steps{border-left:4px solid var(--ink);margin:16px 0 0 6px}.steps li{position:relative;padding:0 0 16px 22px}.steps li::before{content:"";position:absolute;left:-11px;top:2px;width:14px;height:14px;background:var(--sign);border:2.5px solid var(--ink);transform:rotate(45deg)}.steps small{display:block;color:#50545b;font-size:14px}
+.sup{border:2px solid var(--ink);border-radius:10px;font-weight:800;padding:10px 16px;width:100%;text-align:center;margin-top:8px}
+#toast{background:var(--ink);color:#fff;border-radius:10px;font-weight:700}:focus-visible{outline:3px solid #0a58ca;outline-offset:3px}
+@media(max-width:899px){.canvas{bottom:48dvh}}
+@media(min-width:900px){.sheet{top:84px;bottom:20px;left:20px;right:auto;width:400px;max-height:none!important;border-radius:14px;padding:24px;box-shadow:none;border:2px solid var(--ink)}.brand{left:20px;top:18px}h1{font-size:32px}.canvas{left:420px}}
+</style></head><body><main class="home"></main><div id="toast" role="status"></div><script src="shared.js"></script><script>
+const brand = '<button class="brand" data-go="home">SIPW Kelurahan</button>';
+const tone = (r) => (r.s === "selesai" ? "ok" : left(r) < 0 ? "late" : "");
+// Pin memakai skala kotak persegi yang sama dengan peta (slice), dihitung ulang saat ukuran berubah
+const placePins = () => { const c = $(".canvas"); if (!c) return; const { width: w, height: h } = c.getBoundingClientRect(), s = Math.max(w, h) / 100; c.querySelectorAll(".pin").forEach((p) => { p.style.left = (w - 100 * s) / 2 + p.dataset.x * s + "px"; p.style.top = (h - 100 * s) / 2 + p.dataset.y * s + "px"; }); };
+const canvas = (cur, pick) => `<div class="canvas ${pick ? "pick" : ""}">${mapSvg()}${REPORTS.map((r) => `<button class="pin ${tone(r)}" data-x="${r.x}" data-y="${r.y}" data-go="detail-${r.id}" aria-label="${esc(r.t)}, ${promise(r)}" ${cur === r.id ? 'aria-current="true"' : ""}>${icon(r.c)}</button>`).join("")}${F.x != null && pick ? `<span class="pin" data-x="${F.x}" data-y="${F.y}" aria-current="true">${icon(F.cat || guess(F.text))}</span>` : ""}</div>`;
+const VIEW = {
+  home: () => canvas() + brand + `<section class="sheet"><h1 tabindex="-1">Lihat yang rusak di kampungmu, lalu tandai yang belum ada</h1><button class="go" data-act="start">Tandai masalah baru</button><ul class="list">${sorted().map((r) => `<li><button data-go="detail-${r.id}">${icon(r.c, 28)}<span><b>${esc(r.t)}</b><small>${esc(r.l)}</small></span><span class="time ${tone(r)}">${promise(r)}</span></button></li>`).join("")}</ul></section>`,
+  baru: () => canvas(null, true) + brand + `<section class="sheet"><button class="back" data-go="home">Kembali ke peta</button><h1 tabindex="-1">Ketuk peta di tempat masalahnya</h1>${placeField()}${nearBox()}<label for="text">Apa yang terjadi?</label><textarea id="text" rows="3" placeholder="Misalnya: lampu jalan mati sejak Senin">${esc(F.text)}</textarea><span id="guess" aria-live="polite"></span>${anonField()}${errBox()}<button class="go" data-act="send">Kirim laporan</button></section>`,
+  detail: (r) => canvas(r.id) + brand + `<section class="sheet"><button class="back" data-go="home">Kembali ke peta</button><h1 tabindex="-1">${esc(r.t)}</h1><p class="big ${tone(r)}">${promise(r)}</p><p>${stage(r)} oleh ${CATS[r.c][1]}. Nomor ${r.id}.</p><p style="margin-top:12px">${esc(r.desc)}</p><button class="sup" data-act="${r.s === "selesai" ? "reopen" : "support"}" data-id="${r.id}">${r.s === "selesai" ? "Masih rusak, buka lagi" : `Saya juga terganggu (${r.n})`}</button><ol class="steps">${[...r.log].reverse().map((l) => `<li>${esc(l[0])}<small>${l[1]}</small></li>`).join("")}</ol></section>`,
+};
+new MutationObserver(placePins).observe($("main"), { childList: true }); addEventListener("resize", placePins);
+</script></body></html>

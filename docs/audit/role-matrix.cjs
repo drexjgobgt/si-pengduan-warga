@@ -18,7 +18,7 @@ const PORT = 5089, SECRET = "matrix";
   await pool.query("TRUNCATE complaints, users RESTART IDENTITY CASCADE");
   const U = {};
   for (const [k, role] of [["pelapor", "warga"], ["warga lain", "warga"], ["petugas", "petugas"], ["supervisor", "supervisor"], ["admin", "admin"]])
-    U[k] = (await pool.query("INSERT INTO users(name,email,password_hash,role) VALUES($1,$1||'@x.test','x',$2) RETURNING id,role", [k, role])).rows[0];
+    U[k] = (await pool.query("INSERT INTO users(name,email,password_hash,role) VALUES($1::text,$1::text||'@x.test','x',$2) RETURNING id,role", [k, role])).rows[0];
   const fresh = async (status = "pending") => (await pool.query("INSERT INTO complaints(user_id,title,description,status,sla_deadline_at) VALUES($1,'t','d',$2,now()+interval '3 days') RETURNING id", [U.pelapor.id, status])).rows[0].id;
   const rows = [
     ["GET", "/complaints"], ["GET", "/complaints/:id"], ["GET", "/complaints/:id/timeline"], ["GET", "/complaints/:id/comments"],
