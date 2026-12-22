@@ -17,7 +17,7 @@ const SIPW_OFFICIAL_FAQ = [
     topic: "cara_melapor",
     question: "Bagaimana cara membuat laporan pengaduan di SIPW?",
     answer:
-      "Untuk membuat pengaduan: 1) Masuk/login ke akun warga (atau daftar jika belum punya akun). 2) Klik tombol 'Buat Pengaduan' di menu atas. 3) Isi judul dan deskripsi masalah secara jelas. 4) Pilih opsi anonim jika ingin identitas dilindungi. 5) Unggah foto bukti (format JPG/PNG/WEBP). 6) Tandai titik lokasi di peta interaktif. 7) Klik 'Kirim Pengaduan'. Laporan Anda akan dianalisis oleh AI dan diteruskan ke dinas terkait.",
+      "1) Klik 'Buat laporan' lalu ceritakan masalahnya. 2) Tandai lokasinya di peta. 3) Periksa lagi, tambahkan foto kalau ada, dan pilih apakah nama Anda dirahasiakan. 4) Klik 'Kirim laporan'. Anda perlu masuk ke akun sebelum laporan terkirim; isian Anda tidak hilang. Kategori dan dinas tujuan diusulkan AI, lalu dipastikan petugas.",
   },
   {
     topic: "kategori_pengaduan",
@@ -29,25 +29,25 @@ const SIPW_OFFICIAL_FAQ = [
     topic: "arti_status",
     question: "Apa arti status pada laporan pengaduan?",
     answer:
-      "Status laporan di SIPW terdiri dari:\n- Pending: Laporan baru masuk dan menunggu verifikasi serta disposisi ke dinas teknis.\n- Diproses: Laporan telah diterima oleh petugas dinas dan sedang dalam pengerjaan lapangan.\n- Selesai: Petugas telah menyelesaikan pengerjaan dan mengunggah foto bukti penanganan.\n- Ditolak: Laporan tidak valid, duplikat, atau di luar kewenangan pemerintah daerah.",
+      "Arti status di SIPW:\n- Menunggu petugas: laporan sudah masuk dan belum ditangani.\n- Sedang dikerjakan: petugas dinas sudah menanganinya.\n- Selesai: petugas mencatat pekerjaan sudah tuntas.\n- Tidak ditindaklanjuti: laporan tidak valid, ganda, atau di luar kewenangan.",
   },
   {
     topic: "penjelasan_sla",
     question: "Berapa lama target waktu penanganan laporan (SLA)?",
     answer:
-      `Target waktu penanganan (SLA) ditentukan berdasarkan tingkat prioritas laporan:\n- Darurat: ${SLA_HOURS.darurat} jam (ancaman keselamatan jiwa/bencana mendesak).\n- Tinggi: ${SLA_HOURS.tinggi} jam (gangguan fasilitas publik vital).\n- Normal: ${SLA_HOURS.normal} jam (laporan standar).\n- Rendah: ${SLA_HOURS.rendah} jam (masalah estetika ringan/administratif).\nPetugas dapat menyesuaikan prioritas setelah meninjau laporan. Status SLA ditampilkan dengan label: Aman, Mendekati Tenggat (sisa waktu < 12 jam), atau Terlambat.`,
+      `Target waktu penanganan (SLA) ditentukan berdasarkan tingkat prioritas laporan:\n- Darurat: ${SLA_HOURS.darurat} jam (ancaman keselamatan jiwa/bencana mendesak).\n- Tinggi: ${SLA_HOURS.tinggi} jam (gangguan fasilitas publik vital).\n- Normal: ${SLA_HOURS.normal} jam (laporan standar).\n- Rendah: ${SLA_HOURS.rendah} jam (masalah estetika ringan/administratif).\nPetugas dapat menyesuaikan prioritas setelah meninjau laporan. Sisa waktu tiap laporan terlihat di halaman publik.`,
   },
   {
     topic: "fitur_anonim",
     question: "Apakah identitas saya aman jika melapor secara anonim?",
     answer:
-      "Ya. Saat Anda mencentang opsi 'Laporkan sebagai Anonim', nama Anda akan disamarkan sebagai 'Anonim' bagi warga lain dan publik. Data akun Anda tetap terlindungi di database sistem dan tidak dibagikan secara terbuka.",
+      "Ya. Kalau Anda memilih merahasiakan nama sebelum mengirim, nama Anda ditampilkan sebagai 'Anonim' bagi warga lain dan publik. Data akun Anda tetap terlindungi di database sistem dan tidak dibagikan secara terbuka.",
   },
   {
     topic: "reopen_laporan",
     question: "Bagaimana jika laporan saya dinyatakan selesai tetapi masalah belum tuntas?",
     answer:
-      "Warga pelapor memiliki hak untuk membuka kembali ('Reopen') laporan yang berstatus 'Selesai' jika perbaikan di lapangan terbukti belum tuntas. Klik pengaduan Anda, lalu pilih tombol 'Ajukan Reopen' disertai catatan kendala yang masih terjadi.",
+      "Buka halaman laporan Anda, klik 'Masih bermasalah, buka lagi', lalu tulis apa yang masih bermasalah.",
   },
   {
     topic: "kontak_bantuan",
@@ -62,6 +62,8 @@ const SIPW_OFFICIAL_FAQ = [
  */
 function isTrackingIntent(message) {
   const normalized = (message || "").toLowerCase();
+  // "Apa arti status laporan?" adalah pertanyaan umum, bukan permintaan melacak
+  if (/\barti(nya)?\b/.test(normalized)) return false;
   const patterns = [
     /status\s+(laporan|pengaduan|tiket)/i,
     /laporan\s+saya/i,

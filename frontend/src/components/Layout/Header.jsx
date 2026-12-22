@@ -1,411 +1,142 @@
-import React, { useState, useEffect } from "react";
-import {
-  BarChart3,
-  Send,
-  LogOut,
-  LogIn,
-  User,
-  ChevronDown,
-  Map,
-  Activity,
-  CheckSquare,
-  Menu,
-  X,
-  FileText,
-  Shield,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import NotificationBell from "../Common/NotificationBell";
 
+const ROLE = { admin: "Admin", supervisor: "Supervisor", petugas: "Petugas", warga: "Warga" };
+
 export const Header = ({ onNavigate, currentView }) => {
   const { user, logout, isAuthenticated } = useAuth();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [menu, setMenu] = useState(""); // "account" atau "mobile"
+  const role = isAuthenticated ? user?.role : null;
+  const isManager = ["admin", "supervisor"].includes(role);
 
-  const isStaff =
-    isAuthenticated && ["admin", "supervisor", "petugas"].includes(user?.role);
-  const isAdminOrSupervisor =
-    isAuthenticated && ["admin", "supervisor"].includes(user?.role);
-  const isOfficer = isAuthenticated && user?.role === "petugas";
+  const links = [
+    ["home", "Laporan"],
+    role === "petugas" && ["my_tasks", "Tugas saya"],
+    isManager && ["operational", "Operasional"],
+    ["stats", "Statistik"],
+    (isManager || role === "petugas") && ["heatmap", "Peta sebaran"],
+  ].filter(Boolean);
 
-  // Close mobile drawer on resize to desktop
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    if (!menu) return undefined;
+    const close = (e) => e.key === "Escape" && setMenu("");
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menu]);
 
-  // Prevent background scrolling when mobile menu is open
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMobileMenuOpen]);
+  const go = (view) => {
+    setMenu("");
+    onNavigate(view);
+  };
+  const leave = () => {
+    setMenu("");
+    logout();
+  };
 
   return (
-    <header className="bg-[#ff6b1a] text-slate-900 sticky top-0 z-40">
-      <div className="civic-container">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo & Brand */}
+    <header className="sticky top-0 z-40 bg-white border-b border-slate-300 text-slate-900">
+      <div className="wrap flex items-center gap-3 sm:gap-6 h-[72px]">
+        <button type="button" onClick={() => go("home")} aria-label="SIPW, ke beranda" className="flex items-center gap-3 min-h-[44px]">
+          <span className="plate text-[17px]">SIPW</span>
+          <span className="hidden sm:block text-[15px] font-semibold">Pengaduan Warga</span>
+        </button>
+
+        <nav aria-label="Navigasi utama" className="hidden lg:flex items-stretch gap-1 h-full ml-4">
+          {links.map(([view, label]) => (
+            <button
+              key={view}
+              type="button"
+              onClick={() => go(view)}
+              aria-current={currentView === view ? "page" : undefined}
+              className={`px-3 text-[15px] font-semibold border-b-[3px] border-t-[3px] border-t-transparent ${
+                currentView === view ? "border-b-sky-700 text-sky-700" : "border-b-transparent hover:border-b-slate-300"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2">
+          {isAuthenticated && <NotificationBell />}
+          {isAuthenticated ? (
+            <div className="relative hidden lg:block">
+              <button
+                type="button"
+                aria-expanded={menu === "account"}
+                onClick={() => setMenu(menu === "account" ? "" : "account")}
+                className="flex items-center gap-2 min-h-[44px] px-2 text-[15px] font-semibold text-left"
+              >
+                <span className="max-w-[140px] truncate">{user.name}</span>
+                <ChevronDown className="w-4 h-4" aria-hidden="true" />
+              </button>
+              {menu === "account" && (
+                <>
+                  <div className="fixed inset-0 z-20" onClick={() => setMenu("")} />
+                  <div className="absolute right-0 mt-1 w-64 bg-white rounded-md shadow-lg border border-slate-300 z-30 p-4 grid gap-3">
+                    <p className="text-sm break-words">
+                      <strong className="block">{ROLE[role] || role}</strong>
+                      {user.email}
+                    </p>
+                    <button type="button" onClick={leave} className="btn alt wide">Keluar</button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <button type="button" onClick={() => go("auth")} className="hidden lg:inline-flex items-center px-3 min-h-[44px] text-[15px] font-semibold hover:underline underline-offset-4">
+              Masuk
+            </button>
+          )}
+          {currentView !== "new" && (
+            <button type="button" onClick={() => go("new")} className={`btn small ${isAuthenticated ? "!hidden sm:!inline-flex" : ""}`}>
+              Buat laporan
+            </button>
+          )}
           <button
             type="button"
-            className="min-h-[44px] text-[21px] font-black [font-family:Gabarito,sans-serif]"
-            onClick={() => {
-              onNavigate("home");
-              setIsMobileMenuOpen(false);
-            }}
+            onClick={() => setMenu(menu === "mobile" ? "" : "mobile")}
+            aria-expanded={menu === "mobile"}
+            aria-label={menu === "mobile" ? "Tutup menu" : "Buka menu"}
+            className="lg:hidden w-11 h-11 grid place-items-center"
           >
-            SIPW Kelurahan
+            {menu === "mobile" ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1.5" aria-label="Navigasi Utama">
-            <button
-              onClick={() => onNavigate("home")}
-              className={`px-3 min-h-[44px] rounded-lg text-sm font-semibold transition-all ${
-                currentView === "home"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-900 hover:text-slate-900 hover:bg-white/30"
-              }`}
-            >
-              Semua Laporan
-            </button>
-
-            {/* Officer "Tugas Saya" */}
-            {isOfficer && (
-              <button
-                onClick={() => onNavigate("my_tasks")}
-                className={`px-3 min-h-[44px] rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all ${
-                  currentView === "my_tasks"
-                    ? "bg-indigo-700 text-white shadow-xs"
-                    : "text-slate-900 hover:bg-white/30"
-                }`}
-              >
-                <CheckSquare className="w-3.5 h-3.5" />
-                <span>Tugas Saya</span>
-              </button>
-            )}
-
-            {/* Admin/Supervisor Operational & SLA */}
-            {isAdminOrSupervisor && (
-              <button
-                onClick={() => onNavigate("operational")}
-                className={`px-3 min-h-[44px] rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all ${
-                  currentView === "operational"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-900 hover:text-slate-900 hover:bg-white/30"
-                }`}
-              >
-                <Activity className="w-3.5 h-3.5" />
-                <span>Operasional & SLA</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => onNavigate("stats")}
-              className={`px-3 min-h-[44px] rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all ${
-                currentView === "stats"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-900 hover:text-slate-900 hover:bg-white/30"
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>Statistik & Tren</span>
-            </button>
-
-            {isStaff && (
-              <button
-                onClick={() => onNavigate("heatmap")}
-                className={`px-3 min-h-[44px] rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all ${
-                  currentView === "heatmap"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-900 hover:text-slate-900 hover:bg-white/30"
-                }`}
-              >
-                <Map className="w-3.5 h-3.5" />
-                <span>Peta Panas</span>
-              </button>
-            )}
-
-            <div className="h-4 w-[1px] bg-slate-900/40 mx-1.5" />
-
-            {/* Notification Bell */}
-            {isAuthenticated && <NotificationBell />}
-
-            {/* Submit Complaint Button */}
-            <button
-              onClick={() => onNavigate("new")}
-              className="ml-1 px-4 min-h-[44px] rounded-lg text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 shadow-xs flex items-center gap-1.5 transition-all"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>Buat Laporan</span>
-            </button>
-
-            {/* User Dropdown / Login */}
-            {isAuthenticated ? (
-              <div className="relative ml-1">
-                <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="px-2.5 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2 bg-white"
-                  aria-expanded={isDropdownOpen}
-                >
-                  <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 text-xs font-bold">
-                    {user.name?.charAt(0).toUpperCase() || <User className="w-3 h-3" />}
-                  </div>
-                  <div className="flex flex-col items-start text-left max-w-[110px]">
-                    <span className="text-xs font-semibold text-slate-900 leading-none truncate w-full">
-                      {user.name}
-                    </span>
-                    <span className="text-xs text-sky-700 font-bold uppercase tracking-wider mt-0.5">
-                      {user.role}
-                    </span>
-                  </div>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
-                      isDropdownOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-
-                {isDropdownOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-20"
-                      onClick={() => setIsDropdownOpen(false)}
-                    />
-                    <div className="absolute right-0 mt-2 w-52 bg-white rounded-lg shadow-lg border border-slate-200 py-1.5 z-30 animate-civic-in">
-                      <div className="px-3 py-2 border-b border-slate-100">
-                        <p className="text-xs font-bold text-slate-900 truncate">
-                          {user.name}
-                        </p>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">
-                          {user.email}
-                        </p>
-                        <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase">
-                          Role: {user.role}
-                        </span>
-                      </div>
-                      <button
-                        onClick={() => {
-                          logout();
-                          setIsDropdownOpen(false);
-                        }}
-                        className="w-full px-3 py-2 text-left hover:bg-rose-50 text-slate-700 hover:text-rose-600 flex items-center gap-2 text-xs transition-colors"
-                      >
-                        <LogOut className="w-3.5 h-3.5 text-rose-500" />
-                        <span>Keluar Akun</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <button
-                onClick={() => onNavigate("auth")}
-                className="ml-1 px-4 min-h-[44px] bg-white text-slate-900 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-1.5 font-semibold text-sm"
-              >
-                <LogIn className="w-3.5 h-3.5 text-slate-500" />
-                <span>Masuk / Daftar</span>
-              </button>
-            )}
-          </nav>
-
-          {/* Mobile Right Controls */}
-          <div className="md:hidden flex items-center gap-2">
-            {isAuthenticated && <NotificationBell />}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="w-11 h-11 grid place-items-center rounded-lg bg-white text-slate-900"
-              aria-label={isMobileMenuOpen ? "Tutup Menu" : "Buka Menu"}
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-5 h-5 text-slate-800" />
-              ) : (
-                <Menu className="w-5 h-5 text-slate-800" />
-              )}
-            </button>
-          </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Navigation (Slide-in, Mobile-First) */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          {/* Backdrop Scrim */}
-          <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-
-          {/* Drawer Sheet */}
-          <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl flex flex-col z-50 p-5 space-y-4 animate-civic-in">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-              <img
-                src="/logo.png"
-                alt="SIPW Logo"
-                className="h-8 w-auto object-contain"
-              />
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
-                aria-label="Tutup"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* User profile brief in mobile menu */}
-            {isAuthenticated && (
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <div className="text-xs font-bold text-slate-900 truncate">
-                  {user.name}
-                </div>
-                <div className="text-xs text-slate-500 truncate">
-                  {user.email}
-                </div>
-                <div className="mt-1.5 flex items-center gap-1.5">
-                  <Shield className="w-3 h-3 text-sky-600" />
-                  <span className="text-xs font-bold uppercase text-sky-800">
-                    {user.role}
-                  </span>
-                </div>
-              </div>
+      {menu === "mobile" && (
+        <nav aria-label="Menu" className="lg:hidden absolute inset-x-0 top-full bg-white border-b border-slate-300 shadow-lg">
+          <ul className="wrap py-3">
+            {isAuthenticated && currentView !== "new" && (
+              <li className="sm:hidden pt-1 pb-3"><button type="button" onClick={() => go("new")} className="btn wide">Buat laporan</button></li>
             )}
-
-            {/* Mobile Navigation Links */}
-            <div className="flex-1 overflow-y-auto space-y-1.5 text-base font-medium">
-              <button
-                onClick={() => {
-                  onNavigate("home");
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`w-full min-h-[48px] px-3 rounded-lg flex items-center gap-2.5 transition-colors ${
-                  currentView === "home"
-                    ? "bg-slate-900 text-white font-semibold"
-                    : "text-slate-700 hover:bg-slate-100"
-                }`}
-              >
-                <FileText className="w-4 h-4" />
-                <span>Semua Laporan</span>
-              </button>
-
-              {isOfficer && (
+            {links.map(([view, label]) => (
+              <li key={view}>
                 <button
-                  onClick={() => {
-                    onNavigate("my_tasks");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full min-h-[48px] px-3 rounded-lg flex items-center gap-2.5 transition-colors ${
-                    currentView === "my_tasks"
-                      ? "bg-indigo-700 text-white font-semibold"
-                      : "text-indigo-800 bg-indigo-50 hover:bg-indigo-100"
-                  }`}
+                  type="button"
+                  onClick={() => go(view)}
+                  aria-current={currentView === view ? "page" : undefined}
+                  className={`w-full min-h-[48px] text-left text-lg font-semibold ${currentView === view ? "text-sky-700" : ""}`}
                 >
-                  <CheckSquare className="w-4 h-4 text-indigo-600" />
-                  <span>Tugas Saya</span>
+                  {label}
                 </button>
-              )}
-
-              {isAdminOrSupervisor && (
-                <button
-                  onClick={() => {
-                    onNavigate("operational");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full min-h-[48px] px-3 rounded-lg flex items-center gap-2.5 transition-colors ${
-                    currentView === "operational"
-                      ? "bg-slate-900 text-white font-semibold"
-                      : "text-slate-700 hover:bg-slate-100"
-                  }`}
-                >
-                  <Activity className="w-4 h-4" />
-                  <span>Operasional & SLA</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => {
-                  onNavigate("stats");
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`w-full min-h-[48px] px-3 rounded-lg flex items-center gap-2.5 transition-colors ${
-                  currentView === "stats"
-                    ? "bg-slate-900 text-white font-semibold"
-                    : "text-slate-700 hover:bg-slate-100"
-                }`}
-              >
-                <BarChart3 className="w-4 h-4" />
-                <span>Statistik & Tren</span>
-              </button>
-
-              {isStaff && (
-                <button
-                  onClick={() => {
-                    onNavigate("heatmap");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full min-h-[48px] px-3 rounded-lg flex items-center gap-2.5 transition-colors ${
-                    currentView === "heatmap"
-                      ? "bg-slate-900 text-white font-semibold"
-                      : "text-slate-700 hover:bg-slate-100"
-                  }`}
-                >
-                  <Map className="w-4 h-4 text-slate-500" />
-                  <span>Peta Panas Wilayah</span>
-                </button>
-              )}
-
-              <div className="pt-2">
-                <button
-                  onClick={() => {
-                    onNavigate("new");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-xs transition-colors"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Buat Pengaduan Baru</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Mobile Footer Logout / Login */}
-            <div className="pt-3 border-t border-slate-200">
+              </li>
+            ))}
+            <li className="pt-3 mt-2 border-t border-slate-300">
               {isAuthenticated ? (
-                <button
-                  onClick={() => {
-                    logout();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full py-2 px-3 border border-rose-200 text-rose-700 hover:bg-rose-50 rounded-lg flex items-center justify-center gap-2 text-xs font-semibold transition-colors"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Keluar Akun</span>
-                </button>
+                <>
+                  <p className="text-sm mb-3">{user.name}, {ROLE[role] || role}</p>
+                  <button type="button" onClick={leave} className="btn alt wide">Keluar</button>
+                </>
               ) : (
-                <button
-                  onClick={() => {
-                    onNavigate("auth");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full py-2 px-3 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center justify-center gap-2 text-xs font-semibold transition-colors"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>Masuk / Daftar Akun</span>
-                </button>
+                <button type="button" onClick={() => go("auth")} className="btn alt wide">Masuk atau daftar</button>
               )}
-            </div>
-          </div>
-        </div>
+            </li>
+          </ul>
+        </nav>
       )}
     </header>
   );

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Lock, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { authAPI } from '../../services/api';
 import { Button } from '../Common/Button';
 import { Input } from '../Common/Input';
@@ -53,13 +53,8 @@ export default function ResetPasswordForm({ token, onBack, onSuccess }) {
 
   if (!token) {
     return (
-      <div className="max-w-md w-full mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <div className="w-full">
         <div className="text-center">
-          <img
-            src="/logo.png"
-            alt="SIPW Logo"
-            className="h-16 w-auto mx-auto mb-3 object-contain"
-          />
           <p className="text-rose-600 text-xs font-semibold mb-4">{error}</p>
           {onBack && (
             <button
@@ -76,13 +71,8 @@ export default function ResetPasswordForm({ token, onBack, onSuccess }) {
   }
 
   return (
-    <div className="max-w-md w-full mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8">
-      <div className="text-center mb-6">
-        <img
-          src="/logo.png"
-          alt="SIPW Logo"
-          className="h-16 w-auto mx-auto mb-3 object-contain"
-        />
+    <div className="w-full">
+      <div className="mb-6 mt-6">
         {onBack && (
           <button
             onClick={onBack}
@@ -92,7 +82,7 @@ export default function ResetPasswordForm({ token, onBack, onSuccess }) {
             Kembali
           </button>
         )}
-        <h2 className="text-lg font-bold text-slate-900">Atur Ulang Password</h2>
+        <h1>Atur ulang kata sandi</h1>
         <p className="text-xs text-slate-500 mt-1">
           Masukkan kata sandi baru untuk mengamankan akun SIPW Anda
         </p>
@@ -101,20 +91,18 @@ export default function ResetPasswordForm({ token, onBack, onSuccess }) {
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           type="password"
-          placeholder="Password Baru"
+          placeholder="Kata sandi baru"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          icon={Lock}
         />
 
         <Input
           type="password"
-          placeholder="Konfirmasi Password"
+          placeholder="Ulangi kata sandi"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
-          icon={Lock}
         />
 
         {error && (
@@ -134,7 +122,7 @@ export default function ResetPasswordForm({ token, onBack, onSuccess }) {
           disabled={loading}
           className="w-full"
         >
-          {loading ? 'Memproses...' : 'Reset Password'}
+          {loading ? 'Memproses...' : 'Simpan kata sandi'}
         </Button>
       </form>
     </div>

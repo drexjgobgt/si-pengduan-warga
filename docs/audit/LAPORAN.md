@@ -73,9 +73,9 @@ Paling banyak lima, diurutkan dari dampak per usaha.
 | Pelanggaran axe di beranda (jenis) | 3 | 0 |
 | Meluber di 320px | 28px | 0 |
 | Aksi sampai terkirim | 5, tanpa lokasi | 5, dengan lokasi dan pemeriksaan ulang |
-| Teks di bawah 13px | 69 dari 82 (formulir) | 0 dari 23 (beranda) |
-| JavaScript awal (gzip) | 349 KB | 86 KB |
-| Lighthouse performa | 68 | 99, 100, 100 |
+| Teks di bawah 13px | 69 dari 82 (formulir) | 0 dari 115 (beranda) |
+| JavaScript awal (gzip) | 349 KB | 83 KB |
+| Lighthouse performa | 68 | 95, 94, 95 |
 | Lighthouse aksesibilitas | 91 | 100 |
 
 Lighthouse dijalankan di beranda dengan HP tiruan dan server lokal, sekali untuk versi awal dan tiga kali untuk versi sekarang. axe juga bersih di alur lapor, halaman masuk, halaman laporan, daftar dan form petugas, serta dasbor operasional; isi peta tidak ikut diperiksa.
@@ -86,7 +86,15 @@ Lighthouse dijalankan di beranda dengan HP tiruan dan server lokal, sekali untuk
 - *Hierarki:* hampir semua teks kecil dan sama beratnya, jadi tidak ada yang menonjol.
 - *Identitas:* kartu putih dan abu-abu yang bisa milik aplikasi apa pun. [penilaian, bukan ukuran]
 
-**Yang dibangun:** C untuk melapor, digabung dengan batang tenggat dari B untuk melacak. C hanya meminta satu hal per layar, sedangkan B paling cepat menjawab "kapan selesai". Bahwa ini lebih mudah bagi warga masih dugaan dari struktur layarnya. **Belum ada orang yang diuji**; [naskah uji 5 warga](uji-5-warga.md) siap dipakai.
+**Versi kedua, tampilan resmi.** Gabungan C+B yang pertama (oranye, tokoh kartun) ditolak pemilik karena tidak terlihat profesional. Alurnya dipertahankan, tampilannya diganti:
+- Papan nama jalan hijau menjadi logo dan nomor laporan. Satu jenis huruf, Plus Jakarta Sans.
+- Daftar laporan berbentuk tabel yang sama untuk warga dan petugas; di HP tiap baris menjadi satu blok.
+- Beranda menghitung batas waktu yang nyata kalau laporan dikirim saat itu juga.
+- Tokoh kartun diganti foto jalan dan pekerja di Indonesia dari Wikimedia Commons, dengan kredit di kaki halaman.
+- Statistik dan operasional: kartu angka yang berulang, istilah SLA, dan pilihan bentuk garis dibuang.
+- Performa turun dari 99 ke 95 karena beranda sekarang memuat foto.
+
+**Alur yang dibangun:** C untuk melapor, digabung dengan batang tenggat dari B untuk melacak. C hanya meminta satu hal per layar, sedangkan B paling cepat menjawab "kapan selesai". Bahwa ini lebih mudah bagi warga masih dugaan dari struktur layarnya. **Belum ada orang yang diuji**; [naskah uji 5 warga](uji-5-warga.md) siap dipakai.
 
 ## LLM gratis
 

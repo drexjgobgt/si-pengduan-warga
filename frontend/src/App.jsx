@@ -1,22 +1,20 @@
 import React, { lazy, useState, useEffect, useCallback } from "react";
 import { Header } from "./components/Layout/Header";
 import { Footer } from "./components/Layout/Footer";
-import { ComplaintList } from "./components/Complaints/ComplaintList";
 import { ComplaintFilters } from "./components/Complaints/ComplaintFilters";
 import { HomePage } from "./components/Report/HomePage";
+import { ReportTable } from "./components/Report/ReportTable";
 import { DispositionModal } from "./components/Complaints/DispositionModal";
 import { ResolveModal } from "./components/Complaints/ResolveModal";
 import { LoginForm } from "./components/Auth/LoginForm";
 import { RegisterForm } from "./components/Auth/RegisterForm";
 import ForgotPasswordForm from "./components/Auth/ForgotPasswordForm";
 import ResetPasswordForm from "./components/Auth/ResetPasswordForm";
-import { Button } from "./components/Common/Button";
 import { CitizenChatWidget } from "./components/Chat/CitizenChatWidget";
 import { useAuth } from "./hooks/useAuth";
 import { complaintAPI, authAPI, statisticsAPI } from "./services/api";
 import { useRoute } from "./utils/routes";
 import { titleFrom } from "./utils/promise";
-import { ArrowLeft } from "lucide-react";
 
 // Peta dan grafik berat, jadi dimuat saat halamannya dibuka
 const ReportPage = lazy(() => import("./components/Report/ReportPage"));
@@ -28,6 +26,16 @@ const StatusChart = lazy(() => import("./components/Statistics/StatusChart"));
 const InteractiveTrendChart = lazy(() => import("./components/Statistics/InteractiveTrendChart"));
 const PerformanceMetricsChart = lazy(() => import("./components/Statistics/PerformanceMetricsChart"));
 const ComplaintHeatmap = lazy(() => import("./components/Maps/ComplaintHeatmap"));
+
+const PageHead = ({ title, note, children }) => (
+  <div className="page-head">
+    <div>
+      <h1>{title}</h1>
+      {note && <p className="hint">{note}</p>}
+    </div>
+    {children}
+  </div>
+);
 
 const EMPTY_DRAFT = { text: "", point: null, address: "", anonymous: false, file: null, step: 1 };
 
@@ -166,96 +174,47 @@ function App() {
     <div className={`toast ${notice ? "on" : ""}`} role="status">{notice}</div>
   );
 
-  // Reset Password View
+  // Halaman tanpa menu: masuk, daftar, dan pemulihan kata sandi
+  const entry = (content) => (
+    <div className="entry">
+      <main className="entry-form">
+        <button type="button" onClick={() => navigate("home")} aria-label="SIPW, ke beranda" className="flex items-center gap-3 min-h-[44px]">
+          <span className="plate text-[17px]">SIPW</span>
+          <span className="text-[15px] font-semibold">Pengaduan Warga</span>
+        </button>
+        {content}
+      </main>
+      <img className="entry-photo" src="/foto/jalan-kampung.webp" alt="" />
+      {toast}
+    </div>
+  );
+  const backToLogin = () => {
+    setAuthMode("login");
+    navigate("auth");
+  };
+
   if (currentView === "reset-password") {
-    const token =
-      new URLSearchParams(window.location.search).get("token");
-    return (
-      <div className="min-h-screen bg-[#ff6b1a] flex items-center justify-center p-4">
-        <ResetPasswordForm
-          token={token}
-          onBack={() => {
-            navigate("auth");
-          }}
-          onSuccess={() => {
-            navigate("auth");
-            setAuthMode("login");
-          }}
-        />
-      </div>
-    );
+    const token = new URLSearchParams(window.location.search).get("token");
+    return entry(<ResetPasswordForm token={token} onBack={backToLogin} onSuccess={backToLogin} />);
   }
-
-  // Forgot Password View
   if (currentView === "forgot-password") {
-    return (
-      <div className="min-h-screen bg-[#ff6b1a] flex items-center justify-center p-4">
-        <ForgotPasswordForm
-          onBack={() => {
-            navigate("auth");
-            setAuthMode("login");
-          }}
-          onSuccess={() => {
-            navigate("auth");
-            setAuthMode("login");
-          }}
-        />
-      </div>
-    );
+    return entry(<ForgotPasswordForm onBack={backToLogin} onSuccess={backToLogin} />);
   }
-
-  // Auth View
   if (currentView === "auth") {
-    return (
-      <div className="min-h-screen bg-[#ff6b1a] flex items-center justify-center p-4">
-        <div className="bg-white rounded-[22px] p-6 sm:p-8 w-full max-w-md">
-          <h1 className="mb-6 text-3xl leading-tight font-black [font-family:Gabarito,sans-serif] text-slate-900">
-            {afterLogin?.[0] === "new" ? "Masuk dulu, laporanmu tetap tersimpan" : "Masuk ke SIPW"}
-          </h1>
-
-          <div className="flex gap-2 mb-6 p-1 bg-slate-100 rounded-lg">
-            <button
-              onClick={() => setAuthMode("login")}
-              className={`flex-1 min-h-[44px] rounded-md font-semibold text-sm transition-colors ${
-                authMode === "login"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Masuk
-            </button>
-            <button
-              onClick={() => setAuthMode("register")}
-              className={`flex-1 min-h-[44px] rounded-md font-semibold text-sm transition-colors ${
-                authMode === "register"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Daftar Akun
-            </button>
-          </div>
-
-          {authMode === "login" ? (
-            <LoginForm
-              onSubmit={handleAuth}
-              loading={loading}
-              onForgotPassword={() => navigate("forgot-password")}
-            />
-          ) : (
-            <RegisterForm onSubmit={handleAuth} loading={loading} />
-          )}
-
-          <button
-            onClick={() => navigate("home")}
-            className="w-full mt-4 min-h-[44px] text-slate-600 hover:text-slate-800 text-sm flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Kembali ke beranda
-          </button>
+    return entry(
+      <>
+        <h1>{afterLogin?.[0] === "new" ? "Masuk untuk mengirim laporan" : "Masuk ke akun Anda"}</h1>
+        {afterLogin?.[0] === "new" && <p>Laporan yang sudah Anda tulis tetap tersimpan.</p>}
+        <div className="tabs">
+          <button type="button" aria-pressed={authMode === "login"} onClick={() => setAuthMode("login")}>Masuk</button>
+          <button type="button" aria-pressed={authMode === "register"} onClick={() => setAuthMode("register")}>Daftar</button>
         </div>
-        {toast}
-      </div>
+        {authMode === "login" ? (
+          <LoginForm onSubmit={handleAuth} loading={loading} onForgotPassword={() => navigate("forgot-password")} />
+        ) : (
+          <RegisterForm onSubmit={handleAuth} loading={loading} />
+        )}
+      </>
     );
   }
 
@@ -289,7 +248,7 @@ function App() {
   // Tulis laporan
   if (currentView === "new") {
     return (
-      <div className="regu">
+      <div className="site">
         <Header onNavigate={navigate} currentView={currentView} />
         <main>
           <ReportFlow
@@ -310,7 +269,7 @@ function App() {
   // Halaman satu laporan, bisa dibagikan lewat /laporan/<nomor>
   if (currentView === "report") {
     return (
-      <div className="regu">
+      <div className="site">
         <Header onNavigate={navigate} currentView={currentView} />
         <main>
           <ReportPage
@@ -332,7 +291,7 @@ function App() {
             }}
           />
         </main>
-        <Footer />
+        <Footer onNavigate={navigate} />
         {staffModals}
         {toast}
       </div>
@@ -342,9 +301,9 @@ function App() {
   // Operational & SLA Dashboard View (Admin & Supervisor)
   if (currentView === "operational") {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="site">
         <Header onNavigate={navigate} currentView={currentView} />
-        <main className="flex-1 civic-container py-6">
+        <main className="wrap page">
           <OperationalDashboard
             key={reportVersion}
             onSelectComplaint={(c) => openReport(c.id)}
@@ -354,7 +313,7 @@ function App() {
             }}
           />
         </main>
-        <Footer />
+        <Footer onNavigate={navigate} />
         {staffModals}
         {toast}
       </div>
@@ -364,49 +323,27 @@ function App() {
   // Statistics View
   if (currentView === "stats") {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="site">
         <Header onNavigate={navigate} currentView={currentView} />
-        <main className="flex-1 civic-container py-6">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                Statistik & Analisis Pelayanan
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Ringkasan data pengaduan masuk, penyelesaian, dan sebaran kategori
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              icon={ArrowLeft}
-              onClick={() => navigate("home")}
-            >
-              Kembali
-            </Button>
-          </div>
+        <main className="wrap page">
+          <PageHead title="Statistik layanan" note="Jumlah laporan, penyelesaian, dan ketepatan waktu tiap dinas." />
 
-          <div className="space-y-6">
-            <StatsDashboard stats={stats} />
-
-            {/* Interactive Line / Curve Chart */}
+          <StatsDashboard stats={stats} />
+          <div className="panels">
             <InteractiveTrendChart
               role={user?.role || "warga"}
               scope={user?.role === "petugas" ? "my_tasks" : "all"}
-              title="Tren Laporan Masuk & Penyelesaian"
-              subtitle="Kurva interaktif dinamis data pengaduan masyarakat berbanding kecepatan penanganan instansi."
+              title="Laporan masuk dan selesai"
+              subtitle={user?.role === "petugas" ? "Hanya laporan yang ditugaskan kepada Anda." : "Jumlah laporan menurut tanggal."}
             />
-
-            {/* Performance Analytics & Department Comparison */}
             <PerformanceMetricsChart />
-
-            {/* Categorical & Status Breakdown */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="pair">
               <CategoryChart data={stats?.byCategory} />
               <StatusChart data={stats?.byStatus} />
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer onNavigate={navigate} />
       </div>
     );
   }
@@ -414,37 +351,19 @@ function App() {
   // Heatmap View
   if (currentView === "heatmap") {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="site">
         <Header onNavigate={navigate} currentView={currentView} />
-        <main className="flex-1 civic-container py-6">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                Peta Persebaran Titik Masalah
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Visualisasi spasial kepadatan laporan warga di wilayah perkotaan
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              icon={ArrowLeft}
-              onClick={() => navigate("home")}
-            >
-              Kembali
-            </Button>
-          </div>
+        <main className="wrap page">
+          <PageHead title="Peta sebaran laporan" note="Makin pekat warnanya, makin banyak laporan di sekitar titik itu." />
           <ComplaintHeatmap />
         </main>
-        <Footer />
+        <Footer onNavigate={navigate} />
       </div>
     );
   }
 
   const chat = (
     <CitizenChatWidget
-      isAuthenticated={isAuthenticated}
-      user={user}
       onOpenLogin={() => requireLogin("home")}
     />
   );
@@ -452,7 +371,7 @@ function App() {
   // Beranda warga
   if (currentView === "home" && !isStaff) {
     return (
-      <div className="regu">
+      <div className="site">
         <Header onNavigate={navigate} currentView={currentView} />
         <main>
           <HomePage
@@ -465,7 +384,7 @@ function App() {
             onOpen={openReport}
           />
         </main>
-        <Footer />
+        <Footer onNavigate={navigate} />
         {chat}
         {toast}
       </div>
@@ -474,62 +393,44 @@ function App() {
 
   // Daftar kerja petugas dan "Tugas Saya"
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="site">
       <Header onNavigate={navigate} currentView={currentView} />
 
-      <main className="flex-1 civic-container py-6">
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-              {currentView === "my_tasks" ? "Tugas & Tanggung Jawab Saya" : "Daftar Laporan Pengaduan"}
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {currentView === "my_tasks"
-                ? `Laporan yang ditugaskan khusus kepada Anda (${complaints.length} laporan)`
-                : `Total ${complaints.length} pengaduan dari seluruh masyarakat`}
-            </p>
-          </div>
-
-          {currentView === "my_tasks" && (
-            <button
-              onClick={() => navigate("home")}
-              className="text-xs font-medium text-slate-600 hover:text-slate-900 self-start sm:self-auto"
-            >
-              ← Lihat Semua Laporan Publik
-            </button>
-          )}
-
+      <main className="wrap page">
+        <PageHead
+          title={currentView === "my_tasks" ? "Tugas saya" : "Semua laporan"}
+          note={
+            currentView === "my_tasks"
+              ? `${complaints.length} laporan ditugaskan kepada Anda.`
+              : `${complaints.length} laporan ditampilkan.`
+          }
+        >
           {isOfficer && currentView === "home" && (
-            <button
-              onClick={() => navigate("my_tasks")}
-              className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 self-start sm:self-auto bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition-colors"
-            >
-              Buka Tugas & Tanggung Jawab Saya →
-            </button>
+            <button type="button" onClick={() => navigate("my_tasks")} className="btn alt">Lihat tugas saya</button>
           )}
-        </div>
-
-        {currentView === "my_tasks" && (
-          <div className="mb-6">
-            <InteractiveTrendChart
-              role="petugas"
-              scope="my_tasks"
-              title="Grafik Beban Kerja & Penyelesaian Tugas Anda"
-              subtitle="Monitoring kurva penugasan laporan baru dan kecepatan penyelesaian tugas operasional Anda."
-            />
-          </div>
-        )}
+        </PageHead>
 
         <ComplaintFilters filters={filters} onFilterChange={setFilters} isStaff={isStaff} />
 
-        <ComplaintList
-          complaints={complaints}
-          loading={loading}
-          onComplaintClick={(c) => openReport(c.id)}
-        />
+        {complaints.length > 0 ? (
+          <ReportTable staff items={complaints} onOpen={openReport} busy={loading} />
+        ) : (
+          <div className="empty"><p>{loading ? "Memuat laporan..." : "Tidak ada laporan yang cocok dengan saringan ini."}</p></div>
+        )}
+
+        {currentView === "my_tasks" && (
+          <div className="panels">
+            <InteractiveTrendChart
+              role="petugas"
+              scope="my_tasks"
+              title="Beban kerja Anda"
+              subtitle="Tugas yang masuk dan yang sudah Anda selesaikan."
+            />
+          </div>
+        )}
       </main>
 
-      <Footer />
+      <Footer onNavigate={navigate} />
 
       {chat}
       {toast}

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Input } from "../Common/Input";
 import { Button } from "../Common/Button";
-import { User, Mail, Phone, CreditCard, Lock, UserPlus } from "lucide-react";
 
 export const RegisterForm = ({ onSubmit, loading }) => {
   const [formData, setFormData] = useState({
@@ -19,11 +18,11 @@ export const RegisterForm = ({ onSubmit, loading }) => {
     const newErrors = {};
 
     if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Password tidak sama";
+      newErrors.confirmPassword = "Kata sandi tidak sama";
     }
 
     if (formData.password.length < 6) {
-      newErrors.password = "Password minimal 6 karakter";
+      newErrors.password = "Kata sandi minimal 6 karakter";
     }
 
     setErrors(newErrors);
@@ -41,35 +40,31 @@ export const RegisterForm = ({ onSubmit, loading }) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Input
-        label="Nama Lengkap"
-        icon={User}
+        label="Nama lengkap"
         value={formData.name}
         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-        placeholder="John Doe"
+        autoComplete="name"
         required
       />
 
       <Input
         label="Email"
         type="email"
-        icon={Mail}
         value={formData.email}
         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-        placeholder="email@example.com"
+        autoComplete="email"
         required
       />
 
       <Input
-        label="No. Telepon"
-        icon={Phone}
+        label="Nomor telepon (opsional)"
         value={formData.phone}
         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-        placeholder="081234567890"
+        autoComplete="tel"
       />
 
       <Input
-        label="NIK (Opsional)"
-        icon={CreditCard}
+        label="NIK (opsional)"
         value={formData.nik}
         onChange={(e) => setFormData({ ...formData, nik: e.target.value })}
         placeholder="16 digit NIK"
@@ -77,9 +72,8 @@ export const RegisterForm = ({ onSubmit, loading }) => {
       />
 
       <Input
-        label="Password"
+        label="Kata sandi"
         type="password"
-        icon={Lock}
         value={formData.password}
         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
         placeholder="Minimal 6 karakter"
@@ -88,14 +82,13 @@ export const RegisterForm = ({ onSubmit, loading }) => {
       />
 
       <Input
-        label="Konfirmasi Password"
+        label="Ulangi kata sandi"
         type="password"
-        icon={Lock}
         value={formData.confirmPassword}
         onChange={(e) =>
           setFormData({ ...formData, confirmPassword: e.target.value })
         }
-        placeholder="Ketik ulang password"
+        autoComplete="new-password"
         required
         error={errors.confirmPassword}
       />
@@ -104,10 +97,9 @@ export const RegisterForm = ({ onSubmit, loading }) => {
         type="submit"
         disabled={loading}
         variant="primary"
-        icon={UserPlus}
         className="w-full"
       >
-        {loading ? "Memproses..." : "Daftar"}
+        {loading ? "Memproses..." : "Buat akun"}
       </Button>
     </form>
   );

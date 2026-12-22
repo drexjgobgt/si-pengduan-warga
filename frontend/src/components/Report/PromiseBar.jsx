@@ -5,8 +5,8 @@ export const PromiseBar = ({ complaint }) => {
   const { state, label, percent } = getPromise(complaint);
   return (
     <span className={`promise promise-${state}`}>
-      <i style={{ width: `${percent}%` }} />
       <span>{label}</span>
+      <i aria-hidden="true"><b style={{ width: `${percent}%` }} /></i>
     </span>
   );
 };

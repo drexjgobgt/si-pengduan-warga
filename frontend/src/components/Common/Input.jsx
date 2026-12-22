@@ -21,7 +21,7 @@ export const Input = ({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-semibold text-slate-700"
+          className="block text-sm font-semibold text-slate-900 mb-1.5"
         >
           {label}
           {required && <span className="text-rose-500 ml-0.5">*</span>}
@@ -41,12 +41,13 @@ export const Input = ({
           placeholder={placeholder}
           required={required}
           disabled={disabled}
+          aria-label={label ? undefined : placeholder}
           className={`w-full ${
             Icon ? "pl-9" : "px-3"
-          } pr-3 h-11 text-xs sm:text-sm bg-white border rounded-md transition-colors placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 ${
+          } pr-3 h-12 text-base bg-white border rounded-md transition-colors placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 ${
             error
               ? "border-rose-400 text-rose-900 focus:ring-rose-500"
-              : "border-slate-300 text-slate-900"
+              : "border-slate-400 text-slate-900"
           } ${
             disabled ? "bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200" : ""
           } ${className}`}

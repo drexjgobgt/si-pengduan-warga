@@ -1,54 +1,50 @@
 import React from "react";
-import { ShieldCheck, Mail } from "lucide-react";
 
-export const Footer = () => {
-  return (
-    <footer className="bg-white border-t border-slate-200 mt-auto text-sm">
-      <div className="civic-container py-6">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3 text-center sm:text-left">
-            <img
-              src="/logo.png"
-              alt="Logo SIPW"
-              className="h-8 w-auto object-contain hidden sm:block"
-              onError={(e) => (e.target.style.display = "none")}
-            />
-            <div>
-              <p className="font-semibold text-slate-800">
-                Sistem Informasi Pengaduan Warga (SIPW)
-              </p>
-              <p className="text-sm text-slate-500 mt-0.5">
-                Kanal Aspirasi Publik & Tata Kelola Pengaduan Perkotaan Terpadu
-              </p>
-            </div>
-          </div>
+const CC = "https://creativecommons.org/licenses/by-sa/4.0/deed.id";
+const FILE = "https://commons.wikimedia.org/wiki/File:";
+const PHOTOS = [
+  ["Jalan Keposan, Kebumen", "DARMAS SB 9", "Dari_Arah_Barat_Ke_Timur_Jalan_Keposan_Kebumen_Jateng_Indonesia.jpg", "CC BY-SA 4.0", CC],
+  ["Petugas kebersihan", "Abdulrohmatt", "Abdulrohmatt45.jpg", "CC BY-SA 4.0", CC],
+  ["Jalan Empu Tantular, Semarang", "Bahnfrend", "Jalan_Empu_Tantular,_2025_(02).jpg", "CC BY-SA 4.0", CC],
+  ["Kedonganan, Bali", "Jorge Franganillo", "Bali-_Kedonganan_-_49954924066.jpg", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/deed.id"],
+];
 
-          <div className="flex flex-wrap items-center justify-center gap-4 text-slate-500 text-sm">
-            <div className="flex items-center gap-1.5 text-slate-600 font-medium">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Standar Layanan Publik</span>
-            </div>
-
-            <span className="text-slate-300 hidden sm:inline">•</span>
-
-            <a
-              href="mailto:pengaduan@pemerintah.go.id"
-              className="hover:text-sky-700 transition-colors flex items-center gap-1"
-            >
-              <Mail className="w-3.5 h-3.5 text-slate-500" />
-              <span>Bantuan & Dukungan</span>
-            </a>
-
-            <span className="text-slate-300 hidden sm:inline">•</span>
-
-            <span className="text-slate-500 text-sm">
-              v2.0 &bull; 2026
-            </span>
-          </div>
-        </div>
+export const Footer = ({ onNavigate }) => (
+  <footer className="foot on-dark">
+    <div className="wrap">
+      <div className="grid gap-4 justify-items-start">
+        <span className="plate">SIPW</span>
+        <p>
+          Sistem Informasi Pengaduan Warga. Proyek portofolio dengan data contoh, bukan layanan resmi pemerintah.
+        </p>
       </div>
-    </footer>
-  );
-};
+      {onNavigate && (
+        <>
+          <nav aria-label="Tautan kaki halaman">
+            <h2>Layanan</h2>
+            <ul>
+              <li><button type="button" onClick={() => onNavigate("new")}>Buat laporan</button></li>
+              <li><button type="button" onClick={() => onNavigate("home")}>Semua laporan</button></li>
+              <li><button type="button" onClick={() => onNavigate("stats")}>Statistik</button></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Keadaan darurat</h2>
+            <p>Untuk ancaman keselamatan, hubungi <a className="font-bold underline" href="tel:112">112</a>. Jangan menunggu laporan diproses.</p>
+          </div>
+        </>
+      )}
+      <p className="credits">
+        Foto dipotong dari aslinya:{" "}
+        {PHOTOS.map(([title, by, file, license, url], i) => (
+          <React.Fragment key={file}>
+            <a href={FILE + file} target="_blank" rel="noreferrer">{title}</a> oleh {by} (
+            <a href={url} target="_blank" rel="noreferrer">{license}</a>){i < PHOTOS.length - 1 ? ", " : "."}
+          </React.Fragment>
+        ))}
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

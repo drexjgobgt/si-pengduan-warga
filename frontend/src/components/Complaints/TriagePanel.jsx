@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { complaintAPI } from "../../services/api";
 import { CATEGORY_ICONS, PRIORITY_CONFIG } from "../../utils/constants";
+import { categoryLabel } from "../../utils/promise";
 import { Button } from "../Common/Button";
 
 const SELECT = "mt-1 w-full h-11 px-3 text-sm border border-slate-300 rounded-md bg-white";
@@ -27,9 +28,9 @@ export const TriagePanel = ({ complaint, onDone }) => {
   };
 
   return (
-    <form onSubmit={submit} className="p-4 bg-amber-50 border border-amber-300 rounded-lg space-y-3">
+    <form onSubmit={submit} className="p-5 bg-amber-100 rounded-md space-y-3">
       <div>
-        <h3 className="text-sm font-semibold text-slate-900">Laporan ini perlu ditinjau</h3>
+        <h2 className="text-lg font-bold text-slate-900">Laporan ini perlu ditinjau</h2>
         <p className="text-sm text-slate-700">
           Pelapor memilih prioritas {complaint.priority}
           {complaint.suggested_priority && `, AI menyarankan ${complaint.suggested_priority}`}. Target
@@ -42,7 +43,7 @@ export const TriagePanel = ({ complaint, onDone }) => {
           <select className={SELECT} value={category} onChange={(e) => setCategory(e.target.value)}>
             {Object.keys(CATEGORY_ICONS).map((name) => (
               <option key={name} value={name}>
-                {name.replace("_", " ")}
+                {categoryLabel(name)}
               </option>
             ))}
           </select>
@@ -59,7 +60,7 @@ export const TriagePanel = ({ complaint, onDone }) => {
         </label>
       </div>
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      <Button type="submit" disabled={saving} className="w-full h-11 text-sm">
+      <Button type="submit" disabled={saving} className="w-full sm:w-auto">
         {saving ? "Menyimpan..." : "Simpan tinjauan"}
       </Button>
     </form>

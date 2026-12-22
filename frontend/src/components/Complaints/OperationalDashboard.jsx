@@ -1,489 +1,176 @@
-import React, { useState, useEffect } from "react";
-import {
-  CheckCircle2,
-  Users,
-  Building2,
-  ShieldAlert,
-  ArrowRightLeft,
-  UserCheck,
-  RefreshCw,
-  Search,
-} from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
 import { complaintAPI, departmentAPI } from "../../services/api";
-import { SLABadge } from "../Common/SLABadge";
-import { formatDate } from "../../utils/helpers";
+import { ReportTable } from "../Report/ReportTable";
 import { InteractiveTrendChart } from "../Statistics/InteractiveTrendChart";
-import { PerformanceMetricsChart } from "../Statistics/PerformanceMetricsChart";
+import { Figures } from "../Statistics/StatsDashboard";
+
+const list = (request) => request.then((res) => res.data?.data || []).catch(() => []);
+
+const workloadLabel = (n) => (n > 5 ? "Padat" : n > 2 ? "Sedang" : "Ringan");
 
 export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) => {
-  const [activeTab, setActiveTab] = useState("overview"); // 'overview', 'unassigned', 'urgent', 'departments'
-  const [slaData, setSlaData] = useState(null);
-  const [departments, setDepartments] = useState([]);
-  const [officers, setOfficers] = useState([]);
-  const [unassignedComplaints, setUnassignedComplaints] = useState([]);
-  const [urgentComplaints, setUrgentComplaints] = useState([]);
+  const [tab, setTab] = useState("unassigned");
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [officerSearch, setOfficerSearch] = useState("");
 
-  useEffect(() => {
-    loadAllOperationalData();
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [sla, officers, unassigned, urgent] = await Promise.all([
+      complaintAPI.getSLASummary().then((res) => res.data?.data).catch(() => null),
+      list(departmentAPI.getOfficers()),
+      list(complaintAPI.getAll({ unassigned: "true", limit: 100 })),
+      list(complaintAPI.getAll({ is_escalated: "true", limit: 100 })),
+    ]);
+    const open = (c) => ["pending", "diproses"].includes(c.status);
+    setData({
+      failed: !sla,
+      summary: sla?.summary || {},
+      departments: sla?.by_department || [],
+      officers,
+      unassigned: unassigned.filter(open),
+      urgent: urgent.filter(open),
+    });
+    setLoading(false);
   }, []);
 
-  const loadAllOperationalData = async () => {
-    try {
-      setLoading(true);
-      const [slaRes, deptRes, offRes, unassignedRes, urgentRes] = await Promise.all([
-        complaintAPI.getSLASummary().catch(() => ({ data: { data: null } })),
-        departmentAPI.getAll().catch(() => ({ data: { data: [] } })),
-        departmentAPI.getOfficers().catch(() => ({ data: { data: [] } })),
-        complaintAPI.getAll({ unassigned: "true", status: "pending", limit: 20 }).catch(() => ({ data: { data: [] } })),
-        complaintAPI.getAll({ is_escalated: "true", limit: 20 }).catch(() => ({ data: { data: [] } })),
-      ]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-      setSlaData(slaRes.data?.data || null);
-      setDepartments(deptRes.data?.data || []);
-      setOfficers(offRes.data?.data || []);
-      setUnassignedComplaints(unassignedRes.data?.data || []);
-      setUrgentComplaints(urgentRes.data?.data || []);
-    } catch (err) {
-      console.error("Failed to load operational data:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const s = data?.summary || {};
+  const n = (value) => Number(value) || 0;
+  const term = officerSearch.toLowerCase();
+  const officers = (data?.officers || []).filter((o) => `${o.name} ${o.department_name || ""}`.toLowerCase().includes(term));
 
-  const summary = slaData?.summary || {};
-  const deptBreakdown = slaData?.by_department || [];
+  const tabs = [
+    ["unassigned", `Belum ditugaskan (${data?.unassigned.length ?? 0})`],
+    ["urgent", `Dieskalasi (${data?.urgent.length ?? 0})`],
+    ["officers", `Petugas (${data?.officers.length ?? 0})`],
+    ["departments", "Dinas dan tren"],
+  ];
 
-  const filteredOfficers = officers.filter((off) =>
-    off.name.toLowerCase().includes(officerSearch.toLowerCase()) ||
-    (off.department_name && off.department_name.toLowerCase().includes(officerSearch.toLowerCase()))
-  );
+  const queue = (items, label, empty) =>
+    items.length ? (
+      <ReportTable
+        staff
+        items={items}
+        busy={loading}
+        onOpen={(id) => onSelectComplaint(items.find((c) => c.id === id))}
+        action={{ label, run: onOpenDisposition }}
+      />
+    ) : (
+      <div className="empty"><p>{empty}</p></div>
+    );
 
   return (
-    <div className="space-y-6 animate-in">
-      {/* Top Banner & Quick Refresh */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div>
+      <div className="page-head">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-            Dashboard Operasional & Pemantauan SLA
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Manajemen antrean disposisi, pengendalian tenggat waktu, dan beban kerja petugas OPD.
-          </p>
+          <h1>Operasional</h1>
+          <p className="hint">Pembagian tugas, batas waktu, dan beban kerja petugas.</p>
         </div>
-
-        <button
-          onClick={loadAllOperationalData}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg shadow-sm transition-colors self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-indigo-600" : ""}`} />
-          <span>Segarkan Data</span>
+        <button type="button" onClick={load} disabled={loading} className="btn alt">
+          {loading ? "Memuat..." : "Muat ulang"}
         </button>
       </div>
 
-      {/* KPI Cards (Taste Skill: data as typography, quiet 1px borders) */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-        <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
-          <div className="text-xs font-semibold text-slate-500">
-            Laporan Aktif
-          </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
-            {summary.active_count || 0}
-          </div>
-          <div className="text-xs text-slate-500 mt-0.5">Sedang ditangani</div>
-        </div>
+      {data?.failed && <p className="error mb-6" role="alert">Ringkasan belum bisa dimuat. Coba muat ulang.</p>}
 
-        <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
-          <div className="text-xs font-semibold text-slate-500">
-            Antrean Disposisi
-          </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
-            {summary.unassigned_count || unassignedComplaints.length}
-          </div>
-          <div className="text-xs text-slate-500 mt-0.5">Menunggu petugas</div>
-        </div>
-
-        <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
-          <div className="text-xs font-semibold text-amber-800">
-            Mendekati Batas
-          </div>
-          <div className="text-2xl font-bold text-amber-700 mt-1 tabular-nums">
-            {summary.near_deadline_count || 0}
-          </div>
-          <div className="text-xs text-slate-500 mt-0.5">&lt; 12 jam tersisa</div>
-        </div>
-
-        <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
-          <div className="text-xs font-semibold text-rose-800">
-            Melewati SLA
-          </div>
-          <div className="text-2xl font-bold text-rose-700 mt-1 tabular-nums">
-            {summary.overdue_count || 0}
-          </div>
-          <div className="text-xs text-slate-500 mt-0.5">Perlu intervensi</div>
-        </div>
-
-        <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
-          <div className="text-xs font-semibold text-slate-700">
-            Eskalasi Supervisor
-          </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
-            {summary.escalated_count || urgentComplaints.length}
-          </div>
-          <div className="text-xs text-slate-500 mt-0.5">Perhatian khusus</div>
-        </div>
-
-        <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
-          <div className="text-xs font-semibold text-emerald-800">
-            Tepat Waktu
-          </div>
-          <div className="text-2xl font-bold text-emerald-800 mt-1 tabular-nums">
-            {summary.resolved_on_time_count || 0}
-          </div>
-          <div className="text-xs text-slate-500 mt-0.5">Kepatuhan selesai</div>
-        </div>
-      </div>
-
-      {/* Navigation Sub-Tabs (Scrollable on Mobile) */}
-      <div className="flex border-b border-slate-200 gap-2 sm:gap-6 text-xs font-semibold overflow-x-auto whitespace-nowrap pb-px">
-        <button
-          onClick={() => setActiveTab("overview")}
-          className={`pb-3 px-1 flex items-center gap-1.5 border-b-2 transition-colors ${
-            activeTab === "overview"
-              ? "border-slate-900 text-slate-900 font-bold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <Building2 className="w-3.5 h-3.5" />
-          <span>Tren & Kinerja OPD</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("unassigned")}
-          className={`pb-3 px-1 flex items-center gap-1.5 border-b-2 transition-colors ${
-            activeTab === "unassigned"
-              ? "border-sky-700 text-sky-800 font-bold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <ArrowRightLeft className="w-3.5 h-3.5" />
-          <span>Antrean Disposisi ({unassignedComplaints.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("urgent")}
-          className={`pb-3 px-1 flex items-center gap-1.5 border-b-2 transition-colors ${
-            activeTab === "urgent"
-              ? "border-sky-700 text-sky-800 font-bold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
-          <span>Eskalasi & Terlambat ({urgentComplaints.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("departments")}
-          className={`pb-3 px-1 flex items-center gap-1.5 border-b-2 transition-colors ${
-            activeTab === "departments"
-              ? "border-sky-700 text-sky-800 font-bold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>Beban Petugas ({officers.length})</span>
-        </button>
-      </div>
-
-      {/* Tab 1: Kinerja & Tren Per Departemen */}
-      {activeTab === "overview" && (
-        <div className="space-y-6">
-          {/* Interactive Curve Trend Chart */}
-          <InteractiveTrendChart
-            role="admin"
-            scope="all"
-            title="Tren Dinamika Pengaduan & Penyelesaian"
-            subtitle="Kurva interaktif volume pengaduan masuk berbanding penyelesaian tepat waktu dan keterlambatan."
+      {data && (
+        <>
+          <Figures
+            items={[
+              { label: "Sedang ditangani", value: n(s.active_count), note: "Laporan yang belum ditutup" },
+              { label: "Terlambat", value: n(s.overdue_count), note: "Melewati batas waktu", bad: n(s.overdue_count) > 0 },
+              { label: "Hampir terlambat", value: n(s.near_deadline_count), note: "Sisa kurang dari 12 jam" },
+              { label: "Selesai tepat waktu", value: n(s.resolved_on_time_count), note: "Sejak awal pencatatan" },
+            ]}
           />
 
-          {/* Performance & SLA Metrics */}
-          <PerformanceMetricsChart />
-
-          {/* OPD SLA Compliance Table */}
-          <div className="civic-card overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Matriks Kepatuhan SLA Antar-OPD
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Rekapitulasi status kasus aktif, eskalasi supervisor, dan tingkat penyelesaian tepat waktu.
-                </p>
-              </div>
-              <span className="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 font-medium self-start sm:self-auto">
-                {deptBreakdown.length || departments.length} OPD Terdaftar
-              </span>
-            </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                <tr>
-                  <th className="py-2.5 px-4">Nama Departemen / OPD</th>
-                  <th className="py-2.5 px-4">Kode</th>
-                  <th className="py-2.5 px-4 text-center">Aktif</th>
-                  <th className="py-2.5 px-4 text-center">Lewat SLA</th>
-                  <th className="py-2.5 px-4 text-center">Eskalasi</th>
-                  <th className="py-2.5 px-4 text-center">Selesai</th>
-                  <th className="py-2.5 px-4 text-right">Tingkat Tepat Waktu</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(deptBreakdown.length > 0 ? deptBreakdown : departments).map((d) => (
-                  <tr key={d.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4 font-medium text-slate-900">
-                      {d.name}
-                    </td>
-                    <td className="py-3 px-4 text-slate-500 font-mono">
-                      {d.code}
-                    </td>
-                    <td className="py-3 px-4 text-center font-semibold text-slate-800">
-                      {d.active_count || d.active_complaints_count || 0}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className={Number(d.overdue_count) > 0 ? "text-rose-600 font-semibold" : "text-slate-500"}>
-                        {d.overdue_count || 0}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className={Number(d.escalated_count) > 0 ? "text-red-700 font-bold" : "text-slate-500"}>
-                        {d.escalated_count || 0}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center text-slate-600">
-                      {d.resolved_total || d.total_complaints_count || 0}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      {d.on_time_rate_pct !== null && d.on_time_rate_pct !== undefined ? (
-                        <span className="font-semibold text-emerald-700">
-                          {d.on_time_rate_pct}%
-                        </span>
-                      ) : (
-                        <span className="text-slate-500">-</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      )}
-
-      {/* Tab 2: Antrean Disposisi */}
-      {activeTab === "unassigned" && (
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-slate-800">
-              Laporan Warga Memerlukan Disposisi Petugas Segera
-            </h3>
-            <span className="text-xs text-slate-500">
-              {unassignedComplaints.length} laporan belum ditugaskan
-            </span>
+          <div className="choices wide" role="group" aria-label="Bagian operasional">
+            {tabs.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+            ))}
           </div>
 
-          {unassignedComplaints.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-xs">
-              <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2 opacity-80" />
-              Semua laporan telah didisposisikan ke petugas atau OPD terkait!
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {unassignedComplaints.map((item) => (
-                <div
-                  key={item.id}
-                  className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
-                >
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-slate-900 text-xs hover:text-indigo-600 cursor-pointer" onClick={() => onSelectComplaint(item)}>
-                        {item.title}
-                      </span>
-                      <SLABadge complaint={item} showDeadline />
-                    </div>
-                    <p className="text-slate-600 text-xs line-clamp-1">
-                      {item.description}
-                    </p>
-                    <div className="flex items-center gap-3 text-xs text-slate-500">
-                      <span>Waktu: {formatDate(item.created_at)}</span>
-                      {item.location_address && <span>Lokasi: {item.location_address}</span>}
-                    </div>
-                  </div>
+          {tab === "unassigned" && queue(data.unassigned, "Tugaskan", "Semua laporan sudah punya petugas.")}
+          {tab === "urgent" && queue(data.urgent, "Alihkan", "Tidak ada laporan yang dieskalasi.")}
 
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <button
-                      onClick={() => onSelectComplaint(item)}
-                      className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900 font-medium"
-                    >
-                      Detail
-                    </button>
-                    <button
-                      onClick={() => onOpenDisposition(item)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors shadow-sm"
-                    >
-                      <ArrowRightLeft className="w-3.5 h-3.5" />
-                      <span>Disposisikan</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Tab 3: Laporan Eskalasi & Terlambat */}
-      {activeTab === "urgent" && (
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-slate-800">
-              Laporan Dengan Status Eskalasi atau Melewati Batas Waktu
-            </h3>
-            <span className="text-xs text-rose-600 font-medium">
-              {urgentComplaints.length} kasus memerlukan perhatian
-            </span>
-          </div>
-
-          {urgentComplaints.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-xs">
-              <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2 opacity-80" />
-              Tidak ada laporan dalam status eskalasi supervisor saat ini.
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {urgentComplaints.map((item) => (
-                <div
-                  key={item.id}
-                  className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
-                >
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-slate-900 text-xs hover:text-indigo-600 cursor-pointer" onClick={() => onSelectComplaint(item)}>
-                        {item.title}
-                      </span>
-                      <SLABadge complaint={item} showDeadline />
-                    </div>
-                    {item.escalation_reason && (
-                      <p className="text-rose-700 font-medium text-xs">
-                        ⚠️ Alasan eskalasi: {item.escalation_reason}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-3 text-xs text-slate-500">
-                      <span>Departemen: {item.department_name || "Belum ada"}</span>
-                      <span>Petugas: {item.assigned_officer_name || "Belum ditugaskan"}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <button
-                      onClick={() => onSelectComplaint(item)}
-                      className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900 font-medium"
-                    >
-                      Buka Timeline
-                    </button>
-                    <button
-                      onClick={() => onOpenDisposition(item)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium rounded-lg transition-colors shadow-sm"
-                    >
-                      <UserCheck className="w-3.5 h-3.5" />
-                      <span>Alihkan Tugas</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Tab 4: Beban Kerja Petugas */}
-      {activeTab === "departments" && (
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 className="text-xs font-semibold text-slate-800">
-              Distribusi Beban Kerja Petugas Lapangan
-            </h3>
-            <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+          {tab === "officers" && (
+            <>
               <input
-                type="text"
+                type="search"
+                className="field max-w-sm mb-5"
+                aria-label="Cari petugas atau dinas"
+                placeholder="Cari petugas atau dinas"
                 value={officerSearch}
                 onChange={(e) => setOfficerSearch(e.target.value)}
-                placeholder="Cari petugas atau OPD..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
               />
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                <tr>
-                  <th className="py-2.5 px-4">Nama Petugas</th>
-                  <th className="py-2.5 px-4">Departemen / OPD</th>
-                  <th className="py-2.5 px-4">Role</th>
-                  <th className="py-2.5 px-4 text-center">Tugas Aktif</th>
-                  <th className="py-2.5 px-4 text-center">Tugas Selesai</th>
-                  <th className="py-2.5 px-4 text-right">Status Beban</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredOfficers.map((off) => {
-                  const workload = Number(off.active_workload) || 0;
-                  let loadBadge = "bg-emerald-50 text-emerald-700 border-emerald-200";
-                  let loadLabel = "Ringan";
-
-                  if (workload > 5) {
-                    loadBadge = "bg-rose-50 text-rose-700 border-rose-200";
-                    loadLabel = "Padat";
-                  } else if (workload > 2) {
-                    loadBadge = "bg-amber-50 text-amber-800 border-amber-200";
-                    loadLabel = "Sedang";
-                  }
-
-                  return (
-                    <tr key={off.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-medium text-slate-900">
-                        {off.name}
-                        <div className="text-xs text-slate-500">{off.email}</div>
-                      </td>
-                      <td className="py-3 px-4 text-slate-600">
-                        {off.department_name || "-"}
-                      </td>
-                      <td className="py-3 px-4 capitalize text-slate-500">
-                        {off.role}
-                      </td>
-                      <td className="py-3 px-4 text-center font-bold text-slate-900">
-                        {workload}
-                      </td>
-                      <td className="py-3 px-4 text-center text-slate-500">
-                        {off.completed_count || 0}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium border ${loadBadge}`}>
-                          {loadLabel} ({workload})
-                        </span>
-                      </td>
+              <div className="scroll" tabIndex={0} role="region" aria-label="Beban kerja petugas">
+                <table className="data">
+                  <thead>
+                    <tr>
+                      <th scope="col">Petugas</th>
+                      <th scope="col">Dinas</th>
+                      <th scope="col">Peran</th>
+                      <th scope="col">Beban</th>
+                      <th scope="col" className="num">Tugas aktif</th>
+                      <th scope="col" className="num">Tugas selesai</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                  </thead>
+                  <tbody>
+                    {officers.map((o) => (
+                      <tr key={o.id}>
+                        <th scope="row">{o.name}<small>{o.email}</small></th>
+                        <td>{o.department_name || "Belum ada"}</td>
+                        <td className="capitalize">{o.role}</td>
+                        <td>{workloadLabel(n(o.active_workload))}</td>
+                        <td className="num">{n(o.active_workload)}</td>
+                        <td className="num">{n(o.completed_count)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {tab === "departments" && (
+            <div className="panels">
+              <section>
+                <h2>Beban tiap dinas</h2>
+                <div className="scroll mt-4" tabIndex={0} role="region" aria-label="Beban tiap dinas">
+                  <table className="data">
+                    <thead>
+                      <tr>
+                        <th scope="col">Dinas</th>
+                        <th scope="col" className="num">Aktif</th>
+                        <th scope="col" className="num">Terlambat</th>
+                        <th scope="col" className="num">Dieskalasi</th>
+                        <th scope="col" className="num">Selesai</th>
+                        <th scope="col" className="num">Tepat waktu</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.departments.map((d) => (
+                        <tr key={d.id}>
+                          <th scope="row">{d.name}</th>
+                          <td className="num">{n(d.active_count)}</td>
+                          <td className={`num ${n(d.overdue_count) ? "bad" : ""}`}>{n(d.overdue_count)}</td>
+                          <td className={`num ${n(d.escalated_count) ? "bad" : ""}`}>{n(d.escalated_count)}</td>
+                          <td className="num">{n(d.resolved_total)}</td>
+                          <td className="num">{d.on_time_rate_pct == null ? "Belum ada" : `${Math.round(d.on_time_rate_pct)}%`}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <InteractiveTrendChart title="Laporan masuk dan selesai" subtitle="Jumlah laporan menurut tanggal." />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

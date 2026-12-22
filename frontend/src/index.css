@@ -4,63 +4,11 @@
 
 :root {
   /* Centralized Typography Tokens (Single source of truth) */
-  --font-sans: Figtree, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  --font-size-xs: 0.75rem;     /* 12px - micro metadata, badges */
-  --font-size-sm: 0.8125rem;   /* 13px - captions, secondary labels */
-  --font-size-base: 0.9375rem; /* 15px - optimal body reading text */
-  --font-size-md: 1rem;        /* 16px - inputs, navigation, card titles */
-  --font-size-lg: 1.125rem;    /* 18px - section subheadings */
-  --font-size-xl: 1.25rem;     /* 20px - section headings */
-  --font-size-2xl: 1.5rem;     /* 24px - page titles */
-  --font-size-3xl: 1.875rem;   /* 30px - large KPI metrics */
+  --font-size-base: 1rem;
 
-  --line-height-tight: 1.25;
-  --line-height-snug: 1.375;
-  --line-height-normal: 1.5;
-  --line-height-relaxed: 1.625;
-
-  /* SIPW Civic Design System Palette Tokens */
-  --civic-navy: #0f2942;
-  --civic-navy-dark: #0a1b2b;
-  --civic-blue: #1e3a8a;
-  --civic-blue-hover: #1e40af;
-  --civic-cyan: #0284c7;
-  --civic-cyan-light: #e0f2fe;
-  --civic-orange: #ea580c;
-  --civic-orange-light: #ffedd5;
-  
-  --surface-main: #ffffff;
-  --surface-subtle: #f8fafc;
-  --surface-muted: #f1f5f9;
-  --surface-border: #e2e8f0;
-  --surface-border-strong: #cbd5e1;
-
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
-  
-  /* Semantic Status Tokens */
-  --status-aman-bg: #ecfdf5;
-  --status-aman-text: #065f46;
-  --status-aman-border: #a7f3d0;
-  
-  --status-warning-bg: #fffbeb;
-  --status-warning-text: #92400e;
-  --status-warning-border: #fde68a;
-
-  --status-alert-bg: #fff7ed;
-  --status-alert-text: #9a3412;
-  --status-alert-border: #fed7aa;
-  
-  --status-danger-bg: #fef2f2;
-  --status-danger-text: #991b1b;
-  --status-danger-border: #fecaca;
-
-  --status-info-bg: #f0f9ff;
-  --status-info-text: #075985;
-  --status-info-border: #bae6fd;
+  --line-height-relaxed: 1.6;
 }
 
 body {
@@ -70,114 +18,16 @@ body {
   line-height: var(--line-height-relaxed);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--surface-muted);
-  color: var(--text-primary);
+  background-color: #fff;
+  color: #14211b;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* Fluid Full-Width Container System (1720px max with comfortable edge padding) */
-.civic-container {
-  width: 100%;
-  max-width: 1720px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-@media (min-width: 640px) {
-  .civic-container {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .civic-container {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-}
-
-@media (min-width: 1440px) {
-  .civic-container {
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
-  }
-}
-
-@media (min-width: 1680px) {
-  .civic-container {
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-}
-
-/* Custom Scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--surface-subtle);
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Utility Cards & Surfaces */
 .civic-card {
-  background-color: var(--surface-main);
-  border: 1px solid var(--surface-border);
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  border-radius: 0.75rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.civic-card-interactive {
-  background-color: var(--surface-main);
-  border: 1px solid var(--surface-border);
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  border-radius: 0.75rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.civic-card-interactive:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px 0 rgba(15, 23, 42, 0.08);
-  transform: translateY(-1px);
-}
-
-/* Form Controls */
-.civic-input {
-  width: 100%;
-  background-color: var(--surface-main);
-  border: 1px solid var(--surface-border);
-  color: var(--text-primary);
-  border-radius: 0.5rem;
-  padding: 0.625rem 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  transition: all 0.15s ease;
-}
-
-.civic-input:hover {
-  border-color: #cbd5e1;
-}
-
-.civic-input:focus {
-  outline: none;
-  border-color: var(--civic-cyan);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-}
-
-.civic-input::placeholder {
-  color: var(--text-muted);
+  background: #fff;
+  border: 1px solid #dbe2de;
+  border-radius: 4px;
 }
 
 /* Focus Indicator for Accessibility */
@@ -187,7 +37,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0284c7;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #14211b;
 }
 
 /* Tabular Numbers for Data and Timestamps */

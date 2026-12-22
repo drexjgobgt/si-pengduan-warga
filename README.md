@@ -31,14 +31,14 @@ Tulis masalahnya, tunjuk tempatnya, periksa, kirim. Laporan langsung mendapat no
 ![Beranda Desktop](./assets/images/dashboard.png)
 
 ### 3. Statistik & Tren Interaktif
-Grafik linier formal berbasis Recharts untuk memantau volume aduan masuk, laporan selesai, antrean proses, dan keterlambatan SLA dengan rentang waktu 7 hari hingga 12 bulan.
+Jumlah laporan masuk dan selesai menurut tanggal (7 hari sampai 12 bulan), kinerja tiap dinas, serta rincian menurut jenis masalah dan status.
 
 ![Statistik dan Tren](./assets/images/statistics.png)
 
-### 4. Kinerja Penanganan & Komparasi Antar-OPD
-Metrik rata-rata durasi penyelesaian (jam), rasio kepatuhan target SLA, serta diagram batang horizontal yang dapat diurutkan berdasarkan beban kerja atau tingkat ketuntasan.
+### 4. Operasional (Admin & Supervisor)
+Antrean laporan yang belum ditugaskan atau dieskalasi, beban kerja petugas, dan ketepatan waktu tiap dinas.
 
-![Kinerja OPD](./assets/images/performance.png)
+![Operasional](./assets/images/performance.png)
 
 ---
 
@@ -70,7 +70,7 @@ Metrik rata-rata durasi penyelesaian (jam), rasio kepatuhan target SLA, serta di
 - **Audit Trail Pengalihan**: Pencatatan riwayat perpindahan tugas dan catatan internal antar-petugas.
 
 ### Analisis Data & Aksesibilitas
-- **Grafik Tren Garis Linier**: Pilihan rentang waktu (7 Hari, 30 Hari, 90 Hari, 12 Bulan) dan opsi toggle kurva interpolasi halus vs garis linier presisi.
+- **Grafik Masuk dan Selesai**: Pilihan rentang waktu 7 hari, 30 hari, 90 hari, dan 12 bulan.
 - **Tabel Data Alternatif**: Mode tabel data terstruktur untuk pembaca layar (*screen reader*) sesuai standar aksesibilitas WCAG 2.1 AA.
 - **Peta Kepadatan Spasial (Heatmap)**: Pemetaan sebaran konsentrasi masalah lingkungan di seluruh wilayah administratif.
 
@@ -80,7 +80,7 @@ Metrik rata-rata durasi penyelesaian (jam), rasio kepatuhan target SLA, serta di
 
 ### Frontend
 - **React 18** (`react-scripts`)
-- **Tailwind CSS 3** (token warna oranye, tinta, dan semantik status)
+- **Tailwind CSS 3** (token warna hijau papan jalan, tinta, dan status)
 - **Recharts 2.15** (Visualisasi data analitik)
 - **React Leaflet & Leaflet** (Peta spasial dan geolokasi)
 - **Lucide React** (Ikon antarmuka)

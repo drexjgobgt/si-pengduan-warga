@@ -14,29 +14,29 @@ export const Button = ({
   ...props
 }) => {
   const baseClasses =
-    "inline-flex items-center justify-center font-medium rounded-md transition-colors select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center font-semibold rounded-md transition-colors select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed";
 
   const variants = {
     primary:
-      "bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950 shadow-xs",
+      "bg-sky-700 text-white hover:bg-sky-800",
     secondary:
-      "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 shadow-2xs",
+      "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900",
     tertiary:
       "bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100",
     ghost:
       "bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100",
     danger:
-      "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-xs",
+      "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800",
     success:
-      "bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 shadow-xs",
+      "bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800",
     outline:
-      "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 shadow-2xs",
+      "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400",
   };
 
   const sizes = {
     sm: "h-8 px-2.5 text-xs gap-1.5",
-    md: "h-11 px-3.5 text-xs sm:text-sm gap-2",
-    lg: "h-11 px-5 text-sm sm:text-base gap-2.5",
+    md: "h-12 px-5 text-base gap-2",
+    lg: "h-12 px-6 text-base gap-2.5",
   };
 
   const isDisabled = disabled || loading;

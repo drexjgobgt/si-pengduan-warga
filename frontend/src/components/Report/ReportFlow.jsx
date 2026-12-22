@@ -5,7 +5,8 @@ import { ImageUpload } from "../Common/ImageUpload";
 import { NearbyReports } from "../Complaints/NearbyReports";
 
 const DEFAULT_CENTER = { lat: -6.1751, lng: 106.865 };
-const QUESTIONS = ["Ada masalah apa?", "Di mana tempatnya?", "Sudah benar begini?"];
+const STEPS = ["Masalah", "Lokasi", "Periksa"];
+const QUESTIONS = ["Apa yang terjadi?", "Di mana lokasinya?", "Periksa laporan Anda"];
 
 const Picker = ({ point, onPick }) => {
   const map = useMap();
@@ -31,9 +32,9 @@ export const ReportFlow = ({ draft, onDraft, onSubmit, onOpen, isAuthenticated, 
 
   const next = () => {
     if (step === 1 && text.trim().length < 10)
-      return setError("Ceritakan sedikit lebih lengkap, minimal 10 huruf.");
+      return setError("Tulis sedikit lebih lengkap, minimal 10 huruf.");
     if (step === 2 && !point && address.trim().length < 5)
-      return setError("Ketuk peta atau tulis patokannya, supaya petugas tahu harus ke mana.");
+      return setError("Ketuk peta atau tulis patokan agar petugas dapat menemukan lokasinya.");
     return step === 3 ? onSubmit() : go(step + 1);
   };
 
@@ -56,16 +57,19 @@ export const ReportFlow = ({ draft, onDraft, onSubmit, onOpen, isAuthenticated, 
 
   return (
     <section className="one">
-      <div className="steps" role="img" aria-label={`Langkah ${step} dari 3`}>
-        {[1, 2, 3].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}
-      </div>
+      <ol className="steps">
+        {STEPS.map((name, i) => (
+          <li key={name} className={i < step ? "on" : ""} aria-current={i + 1 === step ? "step" : undefined}>{name}</li>
+        ))}
+      </ol>
       <h1 ref={heading} tabIndex={-1}>{QUESTIONS[step - 1]}</h1>
 
       {step === 1 && (
         <textarea
-          rows="5"
+          className="field"
+          rows="6"
           aria-label="Ceritakan masalahnya"
-          placeholder="Misalnya: lampu jalan mati sejak Senin. Anak-anak takut lewat."
+          placeholder="Contoh: lampu jalan di depan Pos RW 03 mati sejak Senin."
           value={text}
           onChange={(e) => onDraft({ text: e.target.value })}
         />
@@ -74,7 +78,7 @@ export const ReportFlow = ({ draft, onDraft, onSubmit, onOpen, isAuthenticated, 
       {step === 2 && (
         <>
           <button type="button" className="btn alt" onClick={locate} disabled={locating}>
-            {locating ? "Membaca lokasi..." : "Pakai lokasiku sekarang"}
+            {locating ? "Membaca lokasi..." : "Gunakan lokasi saya"}
           </button>
           <div className="pick">
             <MapContainer center={point || DEFAULT_CENTER} zoom={point ? 16 : 13} style={{ height: "100%" }}>
@@ -85,12 +89,13 @@ export const ReportFlow = ({ draft, onDraft, onSubmit, onOpen, isAuthenticated, 
               <Picker point={point} onPick={(p) => onDraft({ point: p })} />
             </MapContainer>
           </div>
-          <p className="hint">{point ? "Titik terpasang. Ketuk peta untuk memindahkan." : "Ketuk peta di tempat masalahnya."}</p>
-          <label htmlFor="address">Patokan (boleh dikosongkan kalau titik sudah pas)</label>
+          <p className="hint">{point ? "Titik terpasang. Ketuk peta untuk memindahkan." : "Ketuk peta di lokasi masalah."}</p>
+          <label htmlFor="address">Patokan (opsional jika titik sudah tepat)</label>
           <input
             id="address"
+            className="field"
             value={address}
-            placeholder="Depan Pos RW 03"
+            placeholder="Contoh: depan Pos RW 03"
             onChange={(e) => onDraft({ address: e.target.value })}
           />
           {point && <NearbyReports lat={point.lat} lng={point.lng} canSupport={isAuthenticated} onOpen={onOpen} />}
@@ -99,10 +104,10 @@ export const ReportFlow = ({ draft, onDraft, onSubmit, onOpen, isAuthenticated, 
 
       {step === 3 && (
         <>
-          <p className="sum">
-            {text}
-            <strong>{address.trim() || "Titik di peta"}</strong>
-          </p>
+          <dl className="sum">
+            <div><dt>Masalah</dt><dd>{text}</dd></div>
+            <div><dt>Lokasi</dt><dd>{address.trim() || "Titik di peta"}</dd></div>
+          </dl>
           <ImageUpload onImageSelected={(f) => onDraft({ file: f })} currentFile={file} />
           <label className="check">
             <input
@@ -110,9 +115,9 @@ export const ReportFlow = ({ draft, onDraft, onSubmit, onOpen, isAuthenticated, 
               checked={anonymous}
               onChange={(e) => onDraft({ anonymous: e.target.checked })}
             />
-            Rahasiakan namaku dari publik
+            Rahasiakan nama saya dari publik
           </label>
-          {!isAuthenticated && <p className="hint">Kamu akan diminta masuk dulu. Laporan ini tidak hilang.</p>}
+          {!isAuthenticated && <p className="hint">Anda akan diminta masuk terlebih dahulu. Isi laporan tetap tersimpan.</p>}
         </>
       )}
 

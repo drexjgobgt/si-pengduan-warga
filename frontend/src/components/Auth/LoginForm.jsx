@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Input } from "../Common/Input";
 import { Button } from "../Common/Button";
-import { Mail, Lock, LogIn } from "lucide-react";
 
 export const LoginForm = ({ onSubmit, loading, onForgotPassword }) => {
   const [formData, setFormData] = useState({
@@ -19,20 +18,18 @@ export const LoginForm = ({ onSubmit, loading, onForgotPassword }) => {
       <Input
         label="Email"
         type="email"
-        icon={Mail}
         value={formData.email}
         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-        placeholder="email@example.com"
+        autoComplete="email"
         required
       />
 
       <Input
-        label="Password"
+        label="Kata sandi"
         type="password"
-        icon={Lock}
         value={formData.password}
         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-        placeholder="••••••••"
+        autoComplete="current-password"
         required
       />
 
@@ -40,7 +37,6 @@ export const LoginForm = ({ onSubmit, loading, onForgotPassword }) => {
         type="submit"
         disabled={loading}
         variant="primary"
-        icon={LogIn}
         className="w-full"
       >
         {loading ? "Memproses..." : "Masuk"}
@@ -50,9 +46,9 @@ export const LoginForm = ({ onSubmit, loading, onForgotPassword }) => {
         <button
           type="button"
           onClick={onForgotPassword}
-          className="w-full text-sm text-blue-600 hover:text-blue-800 mt-2 text-center"
+          className="min-h-[44px] font-semibold text-sky-700 underline underline-offset-4"
         >
-          Lupa password?
+          Lupa kata sandi?
         </button>
       )}
 

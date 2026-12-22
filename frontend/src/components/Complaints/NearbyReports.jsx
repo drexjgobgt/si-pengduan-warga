@@ -39,18 +39,18 @@ export const NearbyReports = ({ lat, lng, canSupport, onOpen }) => {
 
   return (
     <div role="status" className="p-4 bg-amber-50 border border-amber-300 rounded-lg">
-      <h3 className="text-sm font-semibold text-slate-900">Tetangga sudah melaporkan ini?</h3>
+      <h3 className="text-sm font-semibold text-slate-900">Mungkin sudah dilaporkan</h3>
       <ul className="mt-2 space-y-2">
         {reports.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-800">
             <span>
-              {r.title} <span className="text-slate-600">({r.distance_m} m dari titikmu)</span>
+              {r.title} <span className="text-slate-600">({r.distance_m} m dari titik Anda)</span>
             </span>
             <span className="flex gap-2">
             <button
               type="button"
               onClick={() => onOpen(r.id)}
-              className="flex-shrink-0 h-11 px-3 font-semibold bg-white border border-slate-400 rounded-md"
+              className="flex-shrink-0 h-11 px-3 font-semibold bg-white border border-slate-400 rounded-md hover:bg-slate-100"
             >
               Lihat
             </button>

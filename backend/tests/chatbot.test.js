@@ -16,6 +16,7 @@ test("Chatbot - Tracking intent detection identifies report status queries", () 
   assert.strictEqual(isTrackingIntent("Bagaimana cara membuat laporan?"), false);
   assert.strictEqual(isTrackingIntent("Apa saja kategori pengaduan di SIPW?"), false);
   assert.strictEqual(isTrackingIntent("Berapa lama batas waktu penanganan SLA?"), false);
+  assert.strictEqual(isTrackingIntent("Apa arti status laporan?"), false);
 });
 
 test("Chatbot - Report tracking inquiry without authentication requires login", async () => {

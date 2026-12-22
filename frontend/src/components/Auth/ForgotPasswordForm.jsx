@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { authAPI } from '../../services/api';
 import { Button } from '../Common/Button';
 import { Input } from '../Common/Input';
@@ -30,21 +30,16 @@ export default function ForgotPasswordForm({ onBack, onSuccess }) {
   };
 
   return (
-    <div className="max-w-md w-full mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8">
-      <div className="text-center mb-6">
-        <img
-          src="/logo.png"
-          alt="SIPW Logo"
-          className="h-16 w-auto mx-auto mb-3 object-contain"
-        />
+    <div className="w-full">
+      <div className="mb-6 mt-6">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 mb-3"
+          className="inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Kembali ke Form Masuk
+          Kembali
         </button>
-        <h2 className="text-lg font-bold text-slate-900">Pemulihan Password</h2>
+        <h1>Pulihkan kata sandi</h1>
         <p className="text-xs text-slate-500 mt-1">
           Masukkan email terdaftar Anda untuk menerima tautan pemulihan kata sandi.
         </p>
@@ -57,7 +52,6 @@ export default function ForgotPasswordForm({ onBack, onSuccess }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          icon={Mail}
         />
 
         {message && (

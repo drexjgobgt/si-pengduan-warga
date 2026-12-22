@@ -1,4 +1,4 @@
-// Janji waktu penanganan satu laporan: berapa lama sudah berjalan dan sisanya.
+// Batas waktu penanganan satu laporan: berapa lama sudah berjalan dan sisanya.
 const HOUR = 36e5;
 const span = (hours) => {
   const h = Math.abs(hours);
@@ -15,11 +15,11 @@ export const getPromise = (complaint, now = Date.now()) => {
 
   const end = closed ? new Date(complaint.resolved_at || complaint.updated_at).getTime() : now;
   const percent = Math.min(100, Math.max(2, ((end - start) / (deadline - start)) * 100));
-  if (closed) return { state: "done", label: `Beres dalam ${span((end - start) / HOUR)}`, percent };
+  if (closed) return { state: "done", label: `Selesai dalam ${span((end - start) / HOUR)}`, percent };
 
   const left = (deadline - now) / HOUR;
   if (left < 0) return { state: "late", label: `Terlambat ${span(left)}`, percent: 100 };
-  return { state: "open", label: `Sisa ${span(left)} dari janji ${span(complaint.sla_hours)}`, percent };
+  return { state: "open", label: `Sisa ${span(left)} dari ${span(complaint.sla_hours)}`, percent };
 };
 
 export const STAGE = {
@@ -30,7 +30,7 @@ export const STAGE = {
 };
 
 export const categoryLabel = (name) =>
-  name ? name.replace("_", " ").replace(/^./, (c) => c.toUpperCase()) : "Sedang dipilah";
+  name ? name.replace("_", " ").replace(/^./, (c) => c.toUpperCase()) : "Sedang ditentukan";
 
 // Judul diambil dari kalimat pertama, supaya warga cukup bercerita sekali
 export const titleFrom = (text) => {

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Button } from "../Common/Button";
-import { Save } from "lucide-react";
 
 export const StatusUpdate = ({ currentStatus, onUpdate, loading }) => {
   const [status, setStatus] = useState(currentStatus);
@@ -12,30 +11,30 @@ export const StatusUpdate = ({ currentStatus, onUpdate, loading }) => {
   };
 
   const statusOptions = [
-    { value: "pending", label: "Menunggu", color: "bg-amber-50 text-amber-800 border-amber-300" },
-    { value: "diproses", label: "Diproses", color: "bg-sky-50 text-sky-800 border-sky-300" },
-    { value: "selesai", label: "Selesai", color: "bg-emerald-50 text-emerald-800 border-emerald-300" },
-    { value: "ditolak", label: "Ditolak", color: "bg-rose-50 text-rose-800 border-rose-300" },
+    { value: "pending", label: "Menunggu" },
+    { value: "diproses", label: "Diproses" },
+    { value: "selesai", label: "Selesai" },
+    { value: "ditolak", label: "Ditolak" },
   ];
 
   return (
-    <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 mt-4 text-xs">
-      <h3 className="font-semibold text-slate-800 mb-3 uppercase tracking-wider text-xs">
-        Ubah Status Laporan (Petugas / Admin)
+    <div className="bg-slate-100 p-5 rounded-md text-sm">
+      <h3 className="font-bold text-slate-900 mb-3 text-lg">
+        Ubah status
       </h3>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="block font-medium text-slate-700 mb-1.5">Pilih Status Baru</label>
-          <div className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Status baru" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {statusOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
+                aria-pressed={status === option.value}
                 onClick={() => setStatus(option.value)}
-                className={`px-3 py-1.5 rounded-md font-medium text-xs border transition-all ${
+                className={`px-3 min-h-[44px] rounded-md font-semibold border ${
                   status === option.value
-                    ? `${option.color} ring-2 ring-indigo-500/30 font-semibold shadow-sm`
-                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : "bg-white text-slate-900 border-slate-400 hover:bg-slate-50"
                 }`}
               >
                 {option.label}
@@ -45,15 +44,16 @@ export const StatusUpdate = ({ currentStatus, onUpdate, loading }) => {
         </div>
 
         <div>
-          <label className="block font-medium text-slate-700 mb-1">
-            Catatan Perubahan Status <span className="text-rose-500">*</span>
+          <label htmlFor="status-note" className="block font-semibold text-slate-900 mb-1.5">
+            Alasan perubahan <span className="text-rose-500">*</span>
           </label>
           <textarea
+            id="status-note"
             value={response}
             onChange={(e) => setResponse(e.target.value)}
-            placeholder="Berikan alasan perubahan status untuk catatan pelapor..."
+            placeholder="Alasan ini terlihat oleh pelapor."
             rows="2"
-            className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-xs"
+            className="w-full p-2.5 border border-slate-400 rounded-md focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-base"
             required
           />
         </div>
@@ -61,11 +61,10 @@ export const StatusUpdate = ({ currentStatus, onUpdate, loading }) => {
         <Button
           type="submit"
           variant="primary"
-          icon={Save}
           disabled={loading || (status === currentStatus && !response)}
-          className="w-full text-xs py-2"
+          className="w-full sm:w-auto"
         >
-          {loading ? "Menyimpan..." : "Simpan Pembaruan Status"}
+          {loading ? "Menyimpan..." : "Simpan status"}
         </Button>
       </form>
     </div>

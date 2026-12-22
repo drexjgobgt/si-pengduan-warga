@@ -41,14 +41,15 @@ export const ComplaintInteractions = ({ complaint, onLogin }) => {
 
   return (
     <section className="comments">
-      <h2>Obrolan warga{comments.length > 0 && ` (${comments.length})`}</h2>
+      <h2>Komentar{comments.length > 0 && ` (${comments.length})`}</h2>
+      {comments.length === 0 && <p className="hint mb-4">Belum ada komentar.</p>}
       <ul>
         {comments.map((c) => (
           <li key={c.id}>
             <b>{c.user_name}</b> <small>{formatDateTime(c.created_at)}</small>
             <p>{c.comment}</p>
             {user && (user.id === c.user_id || user.role === "admin") && (
-              <button type="button" onClick={() => run(() => complaintAPI.deleteComment(complaint.id, c.id))}>
+              <button type="button" className="link" onClick={() => run(() => complaintAPI.deleteComment(complaint.id, c.id))}>
                 Hapus komentar
               </button>
             )}
@@ -58,11 +59,11 @@ export const ComplaintInteractions = ({ complaint, onLogin }) => {
       {isAuthenticated ? (
         <form onSubmit={send}>
           <label htmlFor="comment">Tulis komentar</label>
-          <textarea id="comment" rows="2" required value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea id="comment" className="field" rows="2" required value={text} onChange={(e) => setText(e.target.value)} />
           <button className="btn alt" disabled={!text.trim()}>Kirim komentar</button>
         </form>
       ) : (
-        <button type="button" className="btn alt" onClick={onLogin}>Masuk untuk ikut berkomentar</button>
+        <button type="button" className="btn alt" onClick={onLogin}>Masuk untuk berkomentar</button>
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </section>

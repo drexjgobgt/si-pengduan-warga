@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Bell, Check } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { notificationAPI } from '../../services/api';
 
 export default function NotificationBell() {
@@ -73,15 +73,14 @@ export default function NotificationBell() {
       </button>
 
       {showDropdown && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+        <div className="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg border border-slate-300 z-50">
           <div className="p-4 border-b flex items-center justify-between">
             <h3 className="font-semibold">Notifikasi</h3>
             {notifications.length > 0 && (
               <button
                 onClick={markAllAsRead}
-                className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                className="text-sm font-semibold text-sky-700 hover:underline min-h-[40px]"
               >
-                <Check className="w-3 h-3" />
                 Tandai semua dibaca
               </button>
             )}
@@ -101,11 +100,11 @@ export default function NotificationBell() {
                   <p className="font-medium text-sm">{notif.title}</p>
                   <p className="text-xs text-gray-600 mt-1">{notif.message}</p>
                   {notif.complaint_title && (
-                    <p className="text-xs text-gray-500 mt-1 italic">
-                      Pengaduan: {notif.complaint_title}
+                    <p className="text-xs text-gray-500 mt-1">
+                      Laporan: {notif.complaint_title}
                     </p>
                   )}
-                  <p className="text-xs text-gray-400 mt-2">
+                  <p className="text-xs text-gray-600 mt-2">
                     {new Date(notif.created_at).toLocaleString('id-ID', {
                       day: 'numeric',
                       month: 'short',
