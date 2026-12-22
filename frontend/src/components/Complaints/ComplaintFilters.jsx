@@ -63,7 +63,7 @@ export const ComplaintFilters = ({ filters, onFilterChange, isStaff }) => {
             className="w-full px-2.5 h-11 text-xs sm:text-sm border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:border-slate-900 bg-white text-slate-700"
           >
             <option value="">Semua Status</option>
-            <option value="pending">Pending</option>
+            <option value="pending">Menunggu</option>
             <option value="diproses">Diproses</option>
             <option value="selesai">Selesai</option>
             <option value="ditolak">Ditolak</option>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { complaintAPI } from "../../services/api";
 
 // Laporan terbuka dalam 150 m, supaya warga mendukung yang sudah ada daripada membuat duplikat.
-export const NearbyReports = ({ lat, lng }) => {
+export const NearbyReports = ({ lat, lng, canSupport, onOpen }) => {
   const [reports, setReports] = useState([]);
   const [supported, setSupported] = useState([]);
   const [error, setError] = useState("");
@@ -42,18 +42,27 @@ export const NearbyReports = ({ lat, lng }) => {
       <h3 className="text-sm font-semibold text-slate-900">Tetangga sudah melaporkan ini?</h3>
       <ul className="mt-2 space-y-2">
         {reports.map((r) => (
-          <li key={r.id} className="flex items-center justify-between gap-3 text-sm text-slate-800">
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-800">
             <span>
               {r.title} <span className="text-slate-600">({r.distance_m} m dari titikmu)</span>
             </span>
+            <span className="flex gap-2">
             <button
+              type="button"
+              onClick={() => onOpen(r.id)}
+              className="flex-shrink-0 h-11 px-3 font-semibold bg-white border border-slate-400 rounded-md"
+            >
+              Lihat
+            </button>
+            {canSupport && <button
               type="button"
               disabled={supported.includes(r.id)}
               onClick={() => support(r.id)}
               className="flex-shrink-0 h-11 px-3 font-semibold bg-white border border-slate-400 rounded-md disabled:opacity-60"
             >
               {supported.includes(r.id) ? "Didukung" : "Dukung"}
-            </button>
+            </button>}
+            </span>
           </li>
         ))}
       </ul>

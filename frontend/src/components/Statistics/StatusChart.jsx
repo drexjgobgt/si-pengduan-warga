@@ -1,6 +1,8 @@
 import React from "react";
 import { STATUS_CONFIG } from "../../utils/constants";
-import * as LucideIcons from "lucide-react";
+import { CheckCircle, Clock, TrendingUp, XCircle } from "lucide-react";
+
+const STATUS_ICONS = { pending: Clock, diproses: TrendingUp, selesai: CheckCircle, ditolak: XCircle };
 
 export const StatusChart = ({ data }) => {
   if (!data || data.length === 0) return null;
@@ -53,7 +55,7 @@ export const StatusChart = ({ data }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {data.map((item) => {
           const config = STATUS_CONFIG[item.status];
-          const Icon = LucideIcons[config?.icon] || LucideIcons.Clock;
+          const Icon = STATUS_ICONS[item.status] || Clock;
           const styling = statusColorMap[item.status] || statusColorMap.pending;
           const count = parseInt(item.count, 10);
           const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : 0;

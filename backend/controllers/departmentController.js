@@ -21,7 +21,7 @@ const departmentController = {
           COUNT(DISTINCT c.id) AS total_complaints_count
         FROM departments d
         LEFT JOIN users u ON u.department_id = d.id AND u.role IN ('petugas', 'supervisor')
-        LEFT JOIN complaints c ON c.department_id = d.id
+        LEFT JOIN active_complaints c ON c.department_id = d.id
         GROUP BY d.id
         ORDER BY d.name ASC;
       `;
@@ -73,7 +73,7 @@ const departmentController = {
           COUNT(c.id) FILTER (WHERE c.status = 'selesai') AS completed_count
         FROM users u
         LEFT JOIN departments d ON u.department_id = d.id
-        LEFT JOIN complaints c ON c.assigned_to = u.id
+        LEFT JOIN active_complaints c ON c.assigned_to = u.id
         WHERE ${conditions.join(" AND ")}
         GROUP BY u.id, d.name, d.code
         ORDER BY active_workload ASC, u.name ASC;

@@ -1,6 +1,6 @@
 export const STATUS_CONFIG = {
   pending: {
-    label: "Pending",
+    label: "Menunggu",
     color: "bg-yellow-100 text-yellow-800",
     icon: "Clock",
   },

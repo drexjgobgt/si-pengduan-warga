@@ -12,7 +12,7 @@ export const StatusUpdate = ({ currentStatus, onUpdate, loading }) => {
   };
 
   const statusOptions = [
-    { value: "pending", label: "Pending", color: "bg-amber-50 text-amber-800 border-amber-300" },
+    { value: "pending", label: "Menunggu", color: "bg-amber-50 text-amber-800 border-amber-300" },
     { value: "diproses", label: "Diproses", color: "bg-sky-50 text-sky-800 border-sky-300" },
     { value: "selesai", label: "Selesai", color: "bg-emerald-50 text-emerald-800 border-emerald-300" },
     { value: "ditolak", label: "Ditolak", color: "bg-rose-50 text-rose-800 border-rose-300" },

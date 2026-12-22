@@ -106,7 +106,6 @@ export const InteractiveTrendChart = ({
   });
 
   const isOfficer = role === "petugas";
-  const isCitizen = role === "warga";
 
   const loadTrendData = useCallback(async () => {
     try {
@@ -171,11 +170,6 @@ export const InteractiveTrendChart = ({
             {isOfficer && (
               <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                 Tugas Ditugaskan
-              </span>
-            )}
-            {isCitizen && (
-              <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
-                Aduan Saya
               </span>
             )}
           </div>

@@ -4,6 +4,19 @@ const complaintController = require("../controllers/complaintController");
 const uploadController = require("../controllers/uploadController");
 const { authenticateToken, authorizeRoles } = require("../middleware/auth");
 const upload = require("../middleware/upload");
+const pool = require("../config/database");
+
+// Semua rute /:id: nomor yang tidak ada, bukan angka, atau sudah diarsipkan dijawab 404
+router.param("id", async (req, res, next, id) => {
+  try {
+    const found =
+      /^\d{1,9}$/.test(id) &&
+      (await pool.query("SELECT 1 FROM active_complaints WHERE id = $1", [id])).rows.length > 0;
+    return found ? next() : res.status(404).json({ error: "Laporan tidak ditemukan" });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 // Public / Filtered Complaints
 router.get("/", complaintController.getAll);
@@ -17,7 +30,7 @@ router.get(
 );
 
 // Kandidat duplikat di sekitar lokasi (harus sebelum /:id)
-router.get("/nearby", authenticateToken, complaintController.getNearby);
+router.get("/nearby", complaintController.getNearby);
 
 // Detail Complaint
 router.get("/:id", complaintController.getById);
@@ -26,7 +39,7 @@ router.get("/:id", complaintController.getById);
 router.post("/", authenticateToken, complaintController.create);
 
 // Delete Complaint
-router.delete("/:id", authenticateToken, complaintController.delete);
+router.delete("/:id", authenticateToken, authorizeRoles("admin"), complaintController.archive);
 
 // Re-classify Complaint using AI LLM (Staff only)
 router.post(

@@ -4,6 +4,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Tinta dan oranye tampilan warga (src/regu.css), supaya layar petugas satu identitas
+        slate: { 900: "#1d1440" },
+        sky: { 700: "#35286b", 800: "#1d1440" },
+        indigo: { 600: "#35286b", 700: "#1d1440" },
         civic: {
           navy: "#0f2942",
           "navy-dark": "#0a1b2b",

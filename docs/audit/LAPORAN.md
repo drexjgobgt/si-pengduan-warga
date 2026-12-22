@@ -7,8 +7,8 @@ Tanda bukti: **[U]** terukur di sini, **[S]** disimpulkan dari kode atau sumber,
 - **Fitur inti sempat mati.** Di `main`, setiap laporan baru gagal dengan HTTP 500 sejak commit `5815315`. Sudah diperbaiki. [U]
 - **Data pelapor bocor.** Nama pelapor anonim, email, dan nomor HP bisa dibaca publik. Sudah ditutup dan dijaga tes. [U]
 - **LLM yang tidak bisa dicabut gratisnya: Qwen3.5-4B, dijalankan sendiri.** Benar 260/270 di data sintetis dan 36/36 di kasus sulit, di laptop tanpa GPU khusus. [U]
-- **UI terasa berat karena formulirnya, bukan warnanya.** Tinggi 1.809px di HP, 69 dari 82 teks di bawah 13px, dan laporan bisa terkirim tanpa lokasi. [U]
-- **Berikutnya:** simpan laporan dulu, klasifikasikan belakangan. Saat provider utama hang, warga menunggu 23,8 detik. [U]
+- **UI terasa berat karena formulirnya, bukan warnanya.** Formulir lama setinggi 1.809px di HP, 69 dari 82 teksnya di bawah 13px, dan laporan bisa terkirim tanpa lokasi. Sudah diganti alur tiga langkah. [U]
+- **Laporan disimpan dulu, AI menyusul.** Kirim selesai dalam 52–122 milidetik di komputer sendiri; sebelumnya 23,8 detik saat provider utama hang. [U]
 
 ## Temuan
 
@@ -21,26 +21,28 @@ Tanda bukti: **[U]** terukur di sini, **[S]** disimpulkan dari kode atau sumber,
 | 5 | Tinggi | Warga lain bisa menulis catatan progres (`:672`) dan membuka ulang laporan (`:813`) | Riwayat resmi bisa dipalsukan | Diperbaiki |
 | 6 | Tinggi | Tautan bukti menerima `javascript:` | Skrip jalan saat petugas mengeklik | Diperbaiki |
 | 7 | Tinggi | Akun admin, petugas, dan supervisor memakai sandi yang tertulis di README | Siapa pun bisa masuk kalau seed dipakai di server | **Terbuka**, ganti sebelum online |
-| 8 | Tinggi | Petugas bisa menghapus permanen laporan apa pun beserta riwayatnya | Bukti bisa hilang | **Terbuka**, keputusanmu |
+| 8 | Tinggi | Petugas bisa menghapus permanen laporan apa pun beserta riwayatnya | Bukti bisa hilang | Diperbaiki: hanya admin, dan laporannya diarsipkan |
 | 9 | Sedang | Peran tersimpan di token 7 hari. Petugas yang diberhentikan tetap punya akses. [S] | Akses tidak langsung dicabut | **Terbuka** |
 | 10 | Sedang | Tidak ada batas jumlah laporan per akun. Tiap laporan memanggil LLM. [S] | Kuota gratis bisa dihabiskan satu orang | **Terbuka** |
 | 11 | Sedang | Chatbot menyebut tenggat 12/24/72/168 jam, sistem memakai 24/48/72/120 | Warga dijanjikan waktu yang salah | Diperbaiki |
 | 12 | Rendah | CORS menerima semua asal kalau `FRONTEND_URL` kosong. Token tidak memakai cookie, jadi dampaknya terbatas. | Salah konfigurasi | **Terbuka** |
-| 13 | Rendah | Alamat gambar `http://localhost:5000` tertanam di `App.jsx` dan `ComplaintCard.jsx` | Foto lokal rusak di server | **Terbuka** |
+| 13 | Rendah | Alamat gambar `http://localhost:5000` tertanam di `App.jsx` dan `ComplaintCard.jsx` | Foto lokal rusak di server | Diperbaiki |
+| 14 | Sedang | "Akurasi Klasifikasi AI" membandingkan kategori AI dengan dirinya sendiri, jadi hampir selalu 100% | Klaim palsu di halaman publik | Diperbaiki: hanya menghitung laporan yang ditinjau petugas |
+| 15 | Sedang | Tautan atur ulang sandi di email selalu membuka beranda | Warga tidak bisa mengganti sandi | Diperbaiki |
 
 Yang sudah aman saat diuji: login dibatasi 20 percobaan per 15 menit, mendaftar dengan `role: admin` tetap menjadi `warga`, `limit=100000` dipotong ke 100. [U]
 
-Contoh permintaan dan respons ada di [tes HTTP](../../backend/tests/integration/api.test.js). Akses tiap peran ada di [matriks peran](role-matrix.md). Pada kode awal ke-10 tes HTTP gagal; sekarang 29/29 tes lolos.
+Contoh permintaan dan respons ada di [tes HTTP](../../backend/tests/integration/api.test.js). Akses tiap peran ada di [matriks peran](role-matrix.md). Pada kode awal ke-10 tes HTTP gagal; sekarang 35/35 tes backend lolos.
 
 ### Cakupan OWASP API Top 10 (2023)
 
 | Risiko | Hasil |
 |---|---|
-| API1 otorisasi objek | Temuan 5, 8 |
+| API1 otorisasi objek | Temuan 5, 8 (keduanya sudah ditutup) |
 | API2 autentikasi | Temuan 7, 9 |
 | API3 properti objek | Temuan 2, 3, 4 |
 | API4 konsumsi sumber daya | Temuan 10 |
-| API5 otorisasi fungsi | Matriks peran sesuai, kecuali temuan 8 |
+| API5 otorisasi fungsi | Matriks peran sesuai |
 | API6 alur bisnis sensitif | Temuan 10 |
 | API7 SSRF | Tidak ada endpoint yang mengambil URL dari pengguna [S] |
 | API8 konfigurasi | Temuan 12, 13 |
@@ -51,30 +53,32 @@ Contoh permintaan dan respons ada di [tes HTTP](../../backend/tests/integration/
 
 Paling banyak lima, diurutkan dari dampak per usaha.
 
-1. **Simpan dulu, klasifikasikan belakangan.** Belum dibuat. Sekarang tombol Kirim menunggu AI: 23,8 detik saat provider utama hang. Laporan disimpan dengan tanda perlu ditinjau, lalu AI mengisi kategori di latar.
+1. **Simpan dulu, klasifikasikan belakangan.** Sudah dibuat. Laporan langsung mendapat nomor, lalu AI mengisi kategori dan dinas di latar. Kalau petugas lebih cepat memutuskan, hasil AI tidak menimpanya. Antrean ini ada di memori: kalau server mati sebelum AI selesai, laporan tetap ada di antrean tinjauan petugas.
 2. **Antrean tinjauan petugas.** Sudah dibuat, termasuk layarnya. Laporan masuk antrean kalau AI ragu, AI dan pelapor beda prioritas, AI mati, atau hasilnya `lainnya`.
 3. **Deteksi laporan serupa.** Sudah dibuat, radius 150 m. [FixMyStreet](https://fixmystreet.org/pro-manual/citizens-experience/) melakukannya berdasarkan lokasi dan kategori. Di SIPW kategori belum diketahui saat menulis, jadi hanya lokasi.
-4. **Nomor laporan dan tautan lacak.** Baru ada di prototipe. Aplikasi sekarang tidak punya alamat per laporan sama sekali. [SP4N-LAPOR!](https://djpb.kemenkeu.go.id/kppn/kph/id/data-publikasi/artikel/2820-sp4n-lapor-layanan-aspirasi-dan-pengaduan-online-rakyat.html) memberi tracking ID.
+4. **Nomor laporan dan tautan lacak.** Sudah dibuat. Tiap laporan punya alamat `/laporan/<nomor>` yang bisa dibagikan dan dibuka tanpa login. [SP4N-LAPOR!](https://djpb.kemenkeu.go.id/kppn/kph/id/data-publikasi/artikel/2820-sp4n-lapor-layanan-aspirasi-dan-pengaduan-online-rakyat.html) memberi tracking ID.
 5. **Pendukung ikut dikabari.** Belum dibuat. Sekarang "Dukung" hanya menambah hitungan. FixMyStreet membuat orang yang menemukan laporan serupa bisa berlangganan kabarnya, jadi mereka tidak perlu lapor ulang.
 
 [LAPOR!](https://www.lapor.go.id/) menjanjikan verifikasi 3 hari, tindak lanjut 5 hari, dan 10 hari bagi warga untuk menanggapi. SIPW punya tenggat penyelesaian, tapi belum punya tenggat verifikasi. JAKI hanya dicek dari hasil pencarian; halaman bantuannya tidak bisa dibuka.
 
-**Yang sebaiknya dibuang** [S]:
-- Pilihan prioritas oleh warga. Petugas sekarang yang menetapkan, jadi pertanyaan ini hanya memperpanjang formulir.
+**Yang sudah dibuang dari layar warga:**
+- Pilihan prioritas. Petugas yang menetapkan.
 - Suara "tidak setuju". Tidak ada keputusan yang memakainya, dan bisa dipakai menekan pelapor.
-- Tombol chatbot mengambang di atas formulir. Letaknya menutupi tombol di HP; pindahkan ke halaman bantuan.
+- Tombol chatbot selama mengisi laporan, karena menutupi tombol di HP.
 
 ## UI
 
-| 390px | Lama | Sekarang | A Peta | B Janji | C Oranye |
-|---|---|---|---|---|---|
-| Pelanggaran axe di beranda (jenis) | 3 | 0 | 0 | 0 | 0 |
-| Meluber di 320px | 28px | 0 | 0 | 0 | 0 |
-| Aksi sampai terkirim | 5, tanpa lokasi | belum diukur ulang | 4 | 4 | 5 |
-| Lighthouse performa | 68 | 71 | 100 | 100 | 100 |
-| Lighthouse aksesibilitas | 91 | 100 | 100 | 100 | 100 |
+| HP (390px) | Aplikasi awal | Aplikasi sekarang |
+|---|---|---|
+| Pelanggaran axe di beranda (jenis) | 3 | 0 |
+| Meluber di 320px | 28px | 0 |
+| Aksi sampai terkirim | 5, tanpa lokasi | 5, dengan lokasi dan pemeriksaan ulang |
+| Teks di bawah 13px | 69 dari 82 (formulir) | 0 dari 23 (beranda) |
+| JavaScript awal (gzip) | 349 KB | 86 KB |
+| Lighthouse performa | 68 | 99, 100, 100 |
+| Lighthouse aksesibilitas | 91 | 100 |
 
-Lighthouse dijalankan sekali per halaman dengan HP tiruan. Prototipe tidak memuat peta asli atau API, jadi skor 100-nya **tidak sebanding** dengan aplikasi. Beban utama aplikasi adalah satu berkas JavaScript 343 KB (gzip); memuat Leaflet dan grafik hanya saat dibutuhkan adalah langkah pertama. Prototipe A awalnya 96 karena dua pin bertindihan; setelah pinnya dipindah menjadi 100.
+Lighthouse dijalankan di beranda dengan HP tiruan dan server lokal, sekali untuk versi awal dan tiga kali untuk versi sekarang. axe juga bersih di alur lapor, halaman masuk, halaman laporan, daftar dan form petugas, serta dasbor operasional; isi peta tidak ikut diperiksa.
 
 **Kenapa kurang "klik":**
 - *Alur:* satu formulir panjang yang menanyakan semuanya sekaligus.
@@ -82,7 +86,7 @@ Lighthouse dijalankan sekali per halaman dengan HP tiruan. Prototipe tidak memua
 - *Hierarki:* hampir semua teks kecil dan sama beratnya, jadi tidak ada yang menonjol.
 - *Identitas:* kartu putih dan abu-abu yang bisa milik aplikasi apa pun. [penilaian, bukan ukuran]
 
-**Rekomendasi:** C untuk melapor, digabung dengan batang tenggat dari B untuk melacak. C hanya meminta satu hal per layar, sedangkan B paling cepat menjawab "kapan selesai". Ini dugaan dari struktur layarnya. **Belum ada orang yang diuji**; [naskah uji 5 warga](uji-5-warga.md) siap dipakai.
+**Yang dibangun:** C untuk melapor, digabung dengan batang tenggat dari B untuk melacak. C hanya meminta satu hal per layar, sedangkan B paling cepat menjawab "kapan selesai". Bahwa ini lebih mudah bagi warga masih dugaan dari struktur layarnya. **Belum ada orang yang diuji**; [naskah uji 5 warga](uji-5-warga.md) siap dipakai.
 
 ## LLM gratis
 
@@ -113,7 +117,9 @@ Yang tetap kamu bayar: listrik dan komputer yang menyala.
 
 Tidak satu pun halaman itu menjanjikan gratis selamanya atau menyebut soal kartu kredit.
 
-**Rekomendasi:** pakai 4B lokal sebagai utama untuk skripsi dan demo, karena datanya tidak keluar dan hasilnya bisa diulang. Kalau MiniMax tetap utama, jadikan 4B cadangannya. Jalur cadangan sudah terpasang dan diuji: [U]
+**Rekomendasi:** pakai 4B lokal sebagai utama untuk demo, karena datanya tidak keluar dan hasilnya bisa diulang. Kalau MiniMax tetap utama, jadikan 4B cadangannya. Jalur cadangan sudah terpasang dan diuji: [U]
+
+Diukur sebelum laporan disimpan lebih dulu. Sekarang lama ini terjadi di latar, bukan ditunggu warga.
 
 | Keadaan | Hasil | Lama kirim |
 |---|---|---|
@@ -129,13 +135,15 @@ Tidak satu pun halaman itu menjanjikan gratis selamanya atau menyebut soal kartu
 - **CI di GitHub** belum pernah jalan karena branch belum di-push.
 - **Kerentanan dependensi frontend** yang tersisa berasal dari alat build Create React App. Dampaknya ke warga belum diperiksa satu per satu.
 
-## Keputusanmu
+- **Unggah foto** belum diuji dengan akun Cloudinary asli. Kalau unggahan gagal, laporannya tetap tersimpan.
 
-1. Arah visual: A, B, C, atau gabungan C dan B.
-2. Target: skripsi, portofolio, atau kelurahan sungguhan.
-3. Fitur mana yang masuk rilis.
-4. Apakah teks laporan warga boleh dikirim ke cloud.
-5. Apakah petugas boleh menghapus laporan. Saran: hanya admin, dan sebagai arsip.
+## Keputusan pemilik, 22 Desember 2026
+
+1. Arah visual: gabungan C dan B.
+2. Target: portofolio.
+3. Fitur yang masuk rilis: nomor 1 dan 4.
+4. Teks laporan ke cloud: belum diputuskan, karena belum ada rencana deploy.
+5. Hapus laporan: hanya admin, dan sebagai arsip.
 
 ## Mengulang
 
@@ -145,4 +153,4 @@ node docs/audit/llm/score.cjs
 TEST_DB_NAME=..._test TEST_DB_PASSWORD=... npm test    # di backend/
 ```
 
-Database lama wajib menjalankan `backend/database/migrations/003_triage_queue.sql`.
+Database lama wajib menjalankan `node backend/database/migrations/run-migration.js`, yang mencakup migrasi 003 dan 004.

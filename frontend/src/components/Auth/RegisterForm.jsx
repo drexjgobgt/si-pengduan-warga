@@ -39,7 +39,7 @@ export const RegisterForm = ({ onSubmit, loading }) => {
   };
 
   return (
-    <div className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <Input
         label="Nama Lengkap"
         icon={User}
@@ -101,7 +101,7 @@ export const RegisterForm = ({ onSubmit, loading }) => {
       />
 
       <Button
-        onClick={handleSubmit}
+        type="submit"
         disabled={loading}
         variant="primary"
         icon={UserPlus}
@@ -109,6 +109,6 @@ export const RegisterForm = ({ onSubmit, loading }) => {
       >
         {loading ? "Memproses..." : "Daftar"}
       </Button>
-    </div>
+    </form>
   );
 };

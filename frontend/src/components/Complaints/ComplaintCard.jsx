@@ -3,22 +3,17 @@ import {
   MapPin,
   ThumbsUp,
   MessageSquare,
-  Clock,
   Calendar,
-  AlertCircle,
   Building2,
 } from "lucide-react";
-import { CATEGORY_ICONS, STATUS_CONFIG } from "../../utils/constants";
+import { STATUS_CONFIG } from "../../utils/constants";
 import { formatDate } from "../../utils/helpers";
-import * as LucideIcons from "lucide-react";
+import { imageUrl } from "../../services/api";
+import { categoryLabel } from "../../utils/promise";
+import { CategoryIcon } from "../Report/CategoryIcon";
 import { SLABadge } from "../Common/SLABadge";
 
 export const ComplaintCard = ({ complaint, onClick }) => {
-  const CategoryIcon =
-    LucideIcons[CATEGORY_ICONS[complaint.category_name]] || AlertCircle;
-  const StatusIcon =
-    LucideIcons[STATUS_CONFIG[complaint.status]?.icon] || Clock;
-
   const statusConfig = STATUS_CONFIG[complaint.status] || {
     label: complaint.status,
     color: "bg-slate-100 text-slate-700 border-slate-200",
@@ -41,8 +36,8 @@ export const ComplaintCard = ({ complaint, onClick }) => {
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
           <span className="inline-flex items-center gap-1.5 capitalize text-slate-800 font-semibold">
-            <CategoryIcon className="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-700 transition-colors flex-shrink-0" />
-            {complaint.category_name?.replace("_", " ")}
+            <CategoryIcon name={complaint.category_name} size={14} />
+            {categoryLabel(complaint.category_name)}
           </span>
           <span className="text-slate-300">•</span>
           <span className="truncate text-slate-500">
@@ -54,7 +49,6 @@ export const ComplaintCard = ({ complaint, onClick }) => {
           <span
             className={`px-2 py-0.5 rounded text-xs font-semibold flex items-center gap-1 border ${statusConfig.color}`}
           >
-            <StatusIcon className="w-3 h-3" />
             {statusConfig.label}
           </span>
           <SLABadge complaint={complaint} showDeadline={false} />
@@ -78,7 +72,7 @@ export const ComplaintCard = ({ complaint, onClick }) => {
             src={
               complaint.image_url.startsWith("http")
                 ? complaint.image_url
-                : `http://localhost:5000${complaint.image_url}`
+                : imageUrl(complaint.image_url)
             }
             alt="Lampiran aduan"
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"

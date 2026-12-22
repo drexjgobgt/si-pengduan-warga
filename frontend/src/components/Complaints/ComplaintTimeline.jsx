@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { complaintAPI } from "../../services/api";
 import { formatDate } from "../../utils/helpers";
+import { STAGE } from "../../utils/promise";
 import { useAuth } from "../../hooks/useAuth";
 
 export const ComplaintTimeline = ({ complaintId, isAnonymous = false }) => {
@@ -114,7 +115,7 @@ export const ComplaintTimeline = ({ complaintId, isAnonymous = false }) => {
         };
       default:
         return {
-          label: status ? `Status: ${status}` : "Pembaruan",
+          label: status ? `Status: ${STAGE[status] || status}` : "Pembaruan",
           icon: Clock,
           iconBg: "bg-slate-100 text-slate-600 border-slate-200",
         };

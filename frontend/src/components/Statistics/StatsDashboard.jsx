@@ -17,6 +17,8 @@ export const StatsDashboard = ({ stats }) => {
     0;
   const onTimeCount = stats.sla?.on_time_count || 0;
 
+  const reviewed = Number(stats.accuracy?.total) || 0;
+
   const cards = [
     {
       label: "Total Laporan Warga",
@@ -48,12 +50,12 @@ export const StatsDashboard = ({ stats }) => {
       valueColor: "text-amber-800",
     },
     {
-      label: "Akurasi Klasifikasi AI",
-      value: `${stats.accuracy?.accuracy_percentage || stats.averageConfidence || 0}%`,
-      unit: "akurasi",
-      helper: `${stats.accuracy?.correct || 0} dari ${
-        stats.accuracy?.total || total
-      } otomatis terpetakan ke OPD`,
+      label: "Usulan AI Disetujui Petugas",
+      value: reviewed ? `${Math.round((100 * stats.accuracy.correct) / reviewed)}%` : "Belum ada",
+      unit: "",
+      helper: reviewed
+        ? `${stats.accuracy.correct} dari ${reviewed} laporan yang ditinjau`
+        : "Muncul setelah petugas meninjau laporan",
       icon: Target,
       valueColor: "text-slate-900",
     },

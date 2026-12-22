@@ -22,6 +22,7 @@ jobs:
           sed -n '/^-- STEP 2/,$p' database/schema.sql | sed 's/pengaduan_warga/sipw_test/g' | psql -v ON_ERROR_STOP=1 -d sipw_test
           psql -v ON_ERROR_STOP=1 -d sipw_test -f database/migrations/002_sla_disposition_departments.sql
           psql -v ON_ERROR_STOP=1 -d sipw_test -f database/migrations/003_triage_queue.sql
+          psql -v ON_ERROR_STOP=1 -d sipw_test -f database/migrations/004_archive_complaints.sql
       - run: npm test
         env: { TEST_DB_NAME: sipw_test, TEST_DB_PASSWORD: ci }
   frontend:

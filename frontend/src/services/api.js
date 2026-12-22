@@ -2,6 +2,10 @@ import axios from "axios";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 
+// Foto lama disimpan sebagai path relatif di server API
+export const imageUrl = (path) =>
+  /^https?:/i.test(path) ? path : new URL(path, API_URL).href;
+
 const api = axios.create({
   baseURL: API_URL,
   headers: {
@@ -49,7 +53,7 @@ export const complaintAPI = {
   getAll: (params) => api.get("/complaints", { params }),
   getById: (id) => api.get(`/complaints/${id}`),
   create: (data) => api.post("/complaints", data),
-  delete: (id) => api.delete(`/complaints/${id}`),
+  archive: (id) => api.delete(`/complaints/${id}`),
   updateStatus: (id, data) => api.patch(`/complaints/${id}/status`, data),
   vote: (id, vote_type) => api.post(`/complaints/${id}/vote`, { vote_type }),
   addComment: (id, comment) =>

@@ -15,7 +15,7 @@ export const LoginForm = ({ onSubmit, loading, onForgotPassword }) => {
   };
 
   return (
-    <div className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <Input
         label="Email"
         type="email"
@@ -37,7 +37,7 @@ export const LoginForm = ({ onSubmit, loading, onForgotPassword }) => {
       />
 
       <Button
-        onClick={handleSubmit}
+        type="submit"
         disabled={loading}
         variant="primary"
         icon={LogIn}
@@ -56,6 +56,6 @@ export const LoginForm = ({ onSubmit, loading, onForgotPassword }) => {
         </button>
       )}
 
-    </div>
+    </form>
   );
 };

@@ -95,7 +95,7 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
             </h3>
           </div>
           <button
-            onClick={onClose}
+            onClick={onClose} aria-label="Tutup"
             className="text-slate-500 hover:text-slate-600 p-1 rounded-md text-sm"
           >
             ✕
@@ -133,11 +133,12 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
 
           {/* Select Department */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+            <label htmlFor="disp-dept" className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-slate-500" />
               Departemen / OPD Terkait
             </label>
             <select
+              id="disp-dept"
               value={selectedDeptId}
               onChange={(e) => {
                 setSelectedDeptId(e.target.value);
@@ -157,11 +158,12 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
 
           {/* Select Officer with Workload Badge */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+            <label htmlFor="disp-officer" className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-slate-500" />
               Petugas Pelaksana (dengan info beban kerja aktif)
             </label>
             <select
+              id="disp-officer"
               value={selectedOfficerId}
               onChange={(e) => setSelectedOfficerId(e.target.value)}
               className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white"
@@ -181,11 +183,12 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
 
           {/* Disposition Instructions */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+            <label htmlFor="disp-note" className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-slate-500" />
               Instruksi Penanganan / Alasan Disposisi
             </label>
             <textarea
+              id="disp-note"
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
               placeholder="Contoh: Tolong segera tinjau titik lokasi drainase tersumbat dan koordinasikan dengan RT setempat."

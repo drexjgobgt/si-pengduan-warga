@@ -62,7 +62,7 @@ export default function NotificationBell() {
       <button
         onClick={() => setShowDropdown(!showDropdown)}
         aria-label={unreadCount > 0 ? `Notifikasi, ${unreadCount} belum dibaca` : "Notifikasi"}
-        className="relative p-2 text-gray-600 hover:text-gray-800 transition"
+        className="relative w-11 h-11 grid place-items-center text-slate-900"
       >
         <Bell className="w-6 h-6" />
         {unreadCount > 0 && (

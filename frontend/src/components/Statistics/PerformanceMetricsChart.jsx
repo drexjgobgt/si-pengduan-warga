@@ -149,6 +149,7 @@ export const PerformanceMetricsChart = ({ departmentId = null }) => {
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-500" />
               <span className="text-slate-500">Urutkan:</span>
               <select
+                aria-label="Urutkan dinas"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="px-2 py-1 text-xs border border-slate-300 rounded bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900"

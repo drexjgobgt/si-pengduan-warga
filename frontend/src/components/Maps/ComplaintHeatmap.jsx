@@ -120,3 +120,5 @@ export const ComplaintHeatmap = () => {
     </div>
   );
 };
+
+export default ComplaintHeatmap;

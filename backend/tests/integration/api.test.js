@@ -34,6 +34,7 @@ let pool;
 let server;
 let llm;
 let llmReply; // isi jawaban model tiruan, atau null untuk mensimulasikan provider mati
+let llmGate; // janji yang menahan jawaban model, untuk mensimulasikan model lambat
 let users;
 
 const token = (user) => jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET);
@@ -50,12 +51,23 @@ async function call(method, url, { as, body } = {}) {
   return { status: res.status, body: await res.json() };
 }
 
+// Klasifikasi berjalan di latar setelah laporan tersimpan
+async function classified(id) {
+  for (let i = 0; i < 100; i++) {
+    const { rows } = await pool.query("SELECT 1 FROM classification_logs WHERE complaint_id = $1", [id]);
+    if (rows.length) return;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  throw new Error("Klasifikasi latar tidak selesai");
+}
+
 async function report(as, extra = {}) {
   const res = await call("POST", "/complaints", {
     as,
     body: { title: "Lampu jalan padam", description: "Gelap sejak tiga malam", ...extra },
   });
   assert.strictEqual(res.status, 201, JSON.stringify(res.body));
+  await classified(res.body.data.id);
   return res.body.data;
 }
 
@@ -64,7 +76,8 @@ before(async () => {
   pool = new Pool(db);
   llm = http.createServer((req, res) => {
     req.resume();
-    req.on("end", () => {
+    req.on("end", async () => {
+      await llmGate;
       if (!llmReply) {
         res.writeHead(503, { "Content-Type": "application/json" });
         return res.end('{"error":{"message":"provider mati"}}');
@@ -118,6 +131,7 @@ after(async () => {
 
 beforeEach(async () => {
   if (skip) return;
+  llmGate = null;
   llmReply = {
     category: "listrik",
     secondaryCategories: [],
@@ -140,6 +154,7 @@ beforeEach(async () => {
     pelapor: await add("Pelapor", "warga"),
     warga: await add("Tetangga", "warga"),
     petugas: await add("Petugas", "petugas"),
+    admin: await add("Admin", "admin"),
   };
 });
 
@@ -262,4 +277,105 @@ test("laporan terbuka di sekitar lokasi muncul sebagai kandidat duplikat", { ski
   await call("POST", `/complaints/${near.id}/vote`, { as: users.warga, body: { vote_type: "up" } });
   const again = await call("GET", "/complaints/nearby?lat=3.5956&lng=98.6724", { as: users.warga });
   assert.strictEqual(again.body.data[0].supported, true, "tanpa ini tombol Dukung akan mencabut suara lama");
+});
+
+test("laporan langsung tersimpan tanpa menunggu model, lalu dikategorikan di latar", { skip }, async () => {
+  let open;
+  llmGate = new Promise((r) => (open = r));
+  const t0 = Date.now();
+  const res = await call("POST", "/complaints", {
+    as: users.pelapor,
+    body: { title: "Lampu jalan padam", description: "Gelap sejak tiga malam" },
+  });
+  assert.strictEqual(res.status, 201);
+  assert.ok(Date.now() - t0 < 1000, "pelapor tidak boleh menunggu model");
+  const id = res.body.data.id;
+  const read = async () => (await call("GET", `/complaints/${id}`)).body.data;
+  let c = await read();
+  assert.strictEqual(c.category_name, null);
+  assert.strictEqual(c.needs_review, true, "kalau server mati sekarang, petugas tetap melihatnya");
+
+  open();
+  await classified(id);
+  c = await read();
+  assert.strictEqual(c.category_name, "listrik");
+  assert.strictEqual(c.needs_review, false);
+  assert.ok(c.department_id);
+});
+
+test("hasil model yang terlambat tidak menimpa keputusan petugas", { skip }, async () => {
+  let open;
+  llmGate = new Promise((r) => (open = r));
+  const { body } = await call("POST", "/complaints", {
+    as: users.pelapor,
+    body: { title: "Lampu jalan padam", description: "Gelap sejak tiga malam" },
+  });
+  const id = body.data.id;
+  await call("PATCH", `/complaints/${id}/triage`, {
+    as: users.petugas,
+    body: { priority: "tinggi", category: "keamanan" },
+  });
+  open();
+  await classified(id);
+  const c = (await call("GET", `/complaints/${id}`)).body.data;
+  assert.deepStrictEqual([c.category_name, c.priority, c.needs_review], ["keamanan", "tinggi", false]);
+});
+
+test("hanya admin yang mengarsipkan, dan datanya tidak hilang", { skip }, async () => {
+  const c = await report(users.pelapor, { location_lat: 3.5952, location_lng: 98.6722 });
+  for (const who of ["pelapor", "warga", "petugas"])
+    assert.strictEqual((await call("DELETE", `/complaints/${c.id}`, { as: users[who] })).status, 403, who);
+  assert.strictEqual((await call("DELETE", `/complaints/${c.id}`, { as: users.admin })).status, 200);
+
+  for (const url of ["", "/timeline", "/comments"])
+    assert.strictEqual((await call("GET", `/complaints/${c.id}${url}`)).status, 404, url);
+  assert.strictEqual(
+    (await call("POST", `/complaints/${c.id}/vote`, { as: users.warga, body: { vote_type: "up" } })).status,
+    404
+  );
+  assert.strictEqual((await call("GET", "/complaints")).body.data.length, 0);
+  assert.strictEqual((await call("GET", "/complaints")).body.pagination.total, 0);
+  assert.strictEqual((await call("GET", "/complaints/nearby?lat=3.5952&lng=98.6722")).body.data.length, 0);
+  const stats = (await call("GET", "/statistics")).body.data;
+  assert.strictEqual(Number(stats.total), 0);
+  assert.strictEqual(stats.byCategory.reduce((n, k) => n + Number(k.total_complaints), 0), 0);
+
+  const { rows } = await pool.query(
+    "SELECT archived_by, (SELECT COUNT(*)::int FROM complaint_history h WHERE h.complaint_id = c.id AND action_type = 'archived') AS log FROM complaints c WHERE id = $1",
+    [c.id]
+  );
+  assert.deepStrictEqual(rows, [{ archived_by: users.admin.id, log: 1 }]);
+});
+
+test("ketepatan usulan AI hanya dihitung dari laporan yang ditinjau petugas", { skip }, async () => {
+  const accuracy = async () => {
+    const a = (await call("GET", "/statistics")).body.data.accuracy;
+    return [Number(a.total), Number(a.correct)];
+  };
+  const a = await report(users.pelapor);
+  const b = await report(users.pelapor);
+  assert.deepStrictEqual(await accuracy(), [0, 0]);
+
+  const review = (c, category) =>
+    call("PATCH", `/complaints/${c.id}/triage`, { as: users.petugas, body: { priority: "normal", category } });
+  await review(a, (await call("GET", `/complaints/${a.id}`)).body.data.auto_category_name);
+  await review(b, "keamanan");
+  assert.deepStrictEqual(await accuracy(), [2, 1]);
+});
+
+test("detail memberi tahu pemilik dan pendukung, termasuk pada laporan anonim", { skip }, async () => {
+  const c = await report(users.pelapor, { is_anonymous: true });
+  await call("POST", `/complaints/${c.id}/vote`, { as: users.warga, body: { vote_type: "up" } });
+  const see = async (as) => {
+    const d = (await call("GET", `/complaints/${c.id}`, { as })).body.data;
+    return [d.is_owner, d.supported];
+  };
+  assert.deepStrictEqual(await see(users.pelapor), [true, false]);
+  assert.deepStrictEqual(await see(users.warga), [false, true]);
+  assert.deepStrictEqual(await see(undefined), [false, false]);
+});
+
+test("nomor laporan yang tidak ada atau bukan angka menjawab 404", { skip }, async () => {
+  for (const id of ["999999", "abc", "99999999999999"])
+    assert.strictEqual((await call("GET", `/complaints/${id}`)).status, 404, id);
 });

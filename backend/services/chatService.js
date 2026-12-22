@@ -94,7 +94,7 @@ async function getAuthorizedUserComplaints(userId) {
       TO_CHAR(c.created_at, 'DD/MM/YYYY') AS tanggal_lapor,
       TO_CHAR(c.sla_deadline_at, 'DD/MM/YYYY HH24:MI') AS tenggat_sla,
       d.name AS nama_dinas
-    FROM complaints c
+    FROM active_complaints c
     LEFT JOIN departments d ON c.department_id = d.id
     WHERE c.user_id = $1
     ORDER BY c.created_at DESC
