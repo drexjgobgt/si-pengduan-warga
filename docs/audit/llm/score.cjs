@@ -17,7 +17,8 @@ const mcnemar = (b, c) => {
 const pct = (x) => (100 * x).toFixed(1);
 const minimax = new Map(
   lines(path.join(ROOT, "research/evaluation/llm_finalization_v1/full_run/llm_predictions.jsonl"))
-    .map((r) => [r.sample_id, r.parsed_output?.category])
+    // aturan riset: skema tidak valid dihitung salah
+    .map((r) => [r.sample_id, r.schema_valid ? r.parsed_output.category : null])
 );
 const files = fs.readdirSync(__dirname).filter((f) => f.endsWith(".jsonl")).sort();
 for (const f of files) {
