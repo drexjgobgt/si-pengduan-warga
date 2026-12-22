@@ -4,7 +4,7 @@
 | GET /complaints/:id | 200 | 200 | 200 | 200 | 200 | 200 |
 | GET /complaints/:id/timeline | 200 | 200 | 200 | 200 | 200 | 200 |
 | GET /complaints/:id/comments | 200 | 200 | 200 | 200 | 200 | 200 |
-| GET /complaints/nearby?lat=3.5&lng=98.6 | 200 | 200 | 200 | 200 | 200 | 200 |
+| GET /complaints/nearby?lat=3.5&lng=98.6 | 401 | 200 | 200 | 200 | 200 | 200 |
 | GET /complaints/sla/summary | 401 | 403 | 403 | 200 | 200 | 200 |
 | POST /complaints | 401 | 201 | 201 | 201 | 201 | 201 |
 | DELETE /complaints/:id | 401 | 200 | 403 | 200 | 200 | 200 |
