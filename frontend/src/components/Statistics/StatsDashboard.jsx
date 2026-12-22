@@ -70,7 +70,7 @@ export const StatsDashboard = ({ stats }) => {
           >
             <div>
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                <Icon className="w-3.5 h-3.5 text-slate-400" />
+                <Icon className="w-3.5 h-3.5 text-slate-500" />
                 <span>{card.label}</span>
               </div>
               <div className="flex items-baseline gap-1.5 mt-2">
@@ -79,7 +79,7 @@ export const StatsDashboard = ({ stats }) => {
                 >
                   {card.value}
                 </span>
-                <span className="text-xs text-slate-400 font-normal">
+                <span className="text-xs text-slate-500 font-normal">
                   {card.unit}
                 </span>
               </div>

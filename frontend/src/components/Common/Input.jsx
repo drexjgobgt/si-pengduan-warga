@@ -30,7 +30,7 @@ export const Input = ({
       <div className="relative">
         {Icon && (
           <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <Icon className="w-4 h-4 text-slate-400" />
+            <Icon className="w-4 h-4 text-slate-500" />
           </div>
         )}
         <input
@@ -43,12 +43,12 @@ export const Input = ({
           disabled={disabled}
           className={`w-full ${
             Icon ? "pl-9" : "px-3"
-          } pr-3 h-9.5 text-xs sm:text-sm bg-white border rounded-md transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 ${
+          } pr-3 h-11 text-xs sm:text-sm bg-white border rounded-md transition-colors placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 ${
             error
               ? "border-rose-400 text-rose-900 focus:ring-rose-500"
               : "border-slate-300 text-slate-900"
           } ${
-            disabled ? "bg-slate-50 text-slate-400 cursor-not-allowed border-slate-200" : ""
+            disabled ? "bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200" : ""
           } ${className}`}
           {...props}
         />

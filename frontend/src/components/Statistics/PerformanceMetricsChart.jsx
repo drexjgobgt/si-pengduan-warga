@@ -83,7 +83,7 @@ export const PerformanceMetricsChart = ({ departmentId = null }) => {
             <span className="text-xs font-semibold text-slate-500">
               Rata-Rata Durasi Penyelesaian
             </span>
-            <span className="text-[10px] text-slate-400 font-medium">Batas SLA</span>
+            <span className="text-xs text-slate-500 font-medium">Batas SLA</span>
           </div>
           <div className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2 tabular-nums">
             {resolutionSpeed.avgHours > 0 ? `${resolutionSpeed.avgHours} Jam` : "-"}
@@ -99,7 +99,7 @@ export const PerformanceMetricsChart = ({ departmentId = null }) => {
             <span className="text-xs font-semibold text-slate-500">
               Kepatuhan Waktu SLA
             </span>
-            <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
+            <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
               Tepat Waktu
             </span>
           </div>
@@ -117,7 +117,7 @@ export const PerformanceMetricsChart = ({ departmentId = null }) => {
             <span className="text-xs font-semibold text-slate-500">
               Penyelesaian Terlambat
             </span>
-            <span className="text-[10px] text-rose-700 font-semibold bg-rose-50 px-1.5 py-0.5 rounded">
+            <span className="text-xs text-rose-700 font-semibold bg-rose-50 px-1.5 py-0.5 rounded">
               Evaluasi
             </span>
           </div>
@@ -146,7 +146,7 @@ export const PerformanceMetricsChart = ({ departmentId = null }) => {
 
             {/* Sorting controls */}
             <div className="flex items-center gap-1.5 text-xs">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-500" />
               <span className="text-slate-500">Urutkan:</span>
               <select
                 value={sortBy}

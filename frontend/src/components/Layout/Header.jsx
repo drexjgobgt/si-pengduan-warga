@@ -73,7 +73,7 @@ export const Header = ({ onNavigate, currentView }) => {
               }}
             />
             <div className="hidden lg:block border-l border-slate-200 pl-3">
-              <span className="text-[11px] font-semibold text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 uppercase tracking-wider">
                 Layanan Aspirasi Publik
               </span>
             </div>
@@ -177,12 +177,12 @@ export const Header = ({ onNavigate, currentView }) => {
                     <span className="text-xs font-semibold text-slate-900 leading-none truncate w-full">
                       {user.name}
                     </span>
-                    <span className="text-[10px] text-sky-700 font-bold uppercase tracking-wider mt-0.5">
+                    <span className="text-xs text-sky-700 font-bold uppercase tracking-wider mt-0.5">
                       {user.role}
                     </span>
                   </div>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                    className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
                       isDropdownOpen ? "rotate-180" : ""
                     }`}
                   />
@@ -199,10 +199,10 @@ export const Header = ({ onNavigate, currentView }) => {
                         <p className="text-xs font-bold text-slate-900 truncate">
                           {user.name}
                         </p>
-                        <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                        <p className="text-xs text-slate-500 truncate mt-0.5">
                           {user.email}
                         </p>
-                        <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase">
+                        <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase">
                           Role: {user.role}
                         </span>
                       </div>
@@ -281,12 +281,12 @@ export const Header = ({ onNavigate, currentView }) => {
                 <div className="text-xs font-bold text-slate-900 truncate">
                   {user.name}
                 </div>
-                <div className="text-[11px] text-slate-500 truncate">
+                <div className="text-xs text-slate-500 truncate">
                   {user.email}
                 </div>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <Shield className="w-3 h-3 text-sky-600" />
-                  <span className="text-[10px] font-bold uppercase text-sky-800">
+                  <span className="text-xs font-bold uppercase text-sky-800">
                     {user.role}
                   </span>
                 </div>

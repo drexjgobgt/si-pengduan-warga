@@ -76,7 +76,7 @@ export const StatusChart = ({ data }) => {
               </div>
 
               <div className="mt-3">
-                <div className="flex justify-between text-[11px] text-slate-500 mb-1">
+                <div className="flex justify-between text-xs text-slate-500 mb-1">
                   <span>Porsi dari total:</span>
                   <span className="font-semibold text-slate-700">{percentage}%</span>
                 </div>

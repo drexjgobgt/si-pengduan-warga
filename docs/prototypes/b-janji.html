@@ -7,7 +7,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 header button{font-weight:700}.home-link{font:800 20px/1 Anybody,Arial;font-stretch:90%}
 .cta{background:var(--ink);color:#fff;padding:10px 20px;font-weight:700;border-radius:4px;text-align:center}.cta:hover{background:var(--deep)}
 .top{max-width:1240px;margin:auto;padding:20px 16px 32px;display:grid;gap:24px}
-h1{font:850 clamp(38px,7.4vw,84px)/.95 Anybody,Impact,sans-serif;font-stretch:78%;letter-spacing:-.015em;text-wrap:balance}
+h1{font:850 clamp(38px,7.2vw,80px)/1.03 Anybody,Impact,sans-serif;font-stretch:78%;letter-spacing:-.015em;text-wrap:balance}
 .track{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:end;max-width:460px}.track label{grid-column:1/-1;font-weight:700;margin-bottom:6px}
 input:not([type=checkbox]),select,textarea{background:#fff;border:2px solid var(--ink);border-radius:4px;padding:10px 12px}
 #trackmsg{grid-column:1/-1;color:var(--red);font-weight:700;min-height:26px}
@@ -15,7 +15,7 @@ input:not([type=checkbox]),select,textarea{background:#fff;border:2px solid var(
 h2{font:800 26px/1.1 Anybody,Arial;font-stretch:85%;margin-bottom:12px!important}
 .row{display:grid;gap:2px 20px;width:100%;padding:14px 0;border-top:2px solid var(--ink)}
 .row b{font-size:19px;line-height:1.25}.row small{font-size:15px;color:#3d478a}
-.bar{height:34px;position:relative;background:#e6e9fb;margin-top:8px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--yellow)}.bar span{position:absolute;inset:0 10px;display:flex;align-items:center;font-weight:700;font-size:16px}
+.bar{display:block;height:34px;position:relative;background:#e6e9fb;margin-top:8px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--yellow)}.bar span{position:absolute;inset:0 10px;display:flex;align-items:center;font-weight:700;font-size:16px}
 .late .bar i{background:var(--red)}.late .bar span{color:#fff}.done .bar i{background:#c9d0f5}
 .row:hover b{text-decoration:underline;text-underline-offset:4px}
 .slip{max-width:680px;margin:12px auto 64px;padding:28px 20px 32px;background:#fff;position:relative;box-shadow:8px 8px 0 var(--yellow),16px 16px 0 #f58fae}
@@ -33,7 +33,7 @@ const cls = (r) => (r.s === "selesai" ? "done" : left(r) < 0 ? "late" : "");
 const bar = (r) => `<span class="bar"><i style="width:${Math.min(100, (r.h / r.d) * 100)}%"></i><span>${promise(r)}${r.s === "selesai" ? "" : ` dari janji ${r.d} jam`}</span></span>`;
 const row = (r) => `<li><button class="row ${cls(r)}" data-go="detail-${r.id}"><b>${esc(r.t)}</b><small>${CATS[r.c][1]}, ${esc(r.l)}</small>${bar(r)}</button></li>`;
 const VIEW = {
-  home: () => { const late = REPORTS.filter((r) => cls(r) === "late").length, open = REPORTS.filter((r) => r.s !== "selesai").length; return `<section class="top"><h1 tabindex="-1">${open} janji perbaikan masih berjalan, ${late} sudah lewat waktu</h1><form class="track"><label for="track">Sudah punya nomor laporan?</label><input id="track" inputmode="numeric" placeholder="2417" autocomplete="off"><button class="cta">Cek</button><p id="trackmsg" role="alert"></p></form></section><section class="board"><h2>Yang harus dibereskan</h2><ul>${sorted().filter((r) => r.s !== "selesai").map(row).join("")}</ul><h2 style="margin-top:36px">Yang sudah ditepati</h2><ul>${sorted().filter((r) => r.s === "selesai").map(row).join("")}</ul></section>`; },
+  home: () => { const late = REPORTS.filter((r) => cls(r) === "late").length, open = REPORTS.filter((r) => r.s !== "selesai").length; return `<section class="top"><h1 tabindex="-1">${open} janji perbaikan berjalan, dan ${late} sudah lewat waktu</h1><form class="track"><label for="track">Sudah punya nomor laporan?</label><input id="track" inputmode="numeric" placeholder="2417" autocomplete="off"><button class="cta">Cek</button><p id="trackmsg" role="alert"></p></form></section><section class="board"><h2>Yang harus dibereskan</h2><ul>${sorted().filter((r) => r.s !== "selesai").map(row).join("")}</ul><h2 style="margin-top:36px">Yang sudah ditepati</h2><ul>${sorted().filter((r) => r.s === "selesai").map(row).join("")}</ul></section>`; },
   baru: () => `<section class="slip"><h1 tabindex="-1">Formulir laporan</h1><label for="text">Apa yang terjadi?</label><textarea id="text" rows="4" placeholder="Misalnya: lampu jalan mati sejak Senin">${esc(F.text)}</textarea><span id="guess" aria-live="polite"></span>${placeField()}<div class="pick">${mapSvg(F.x == null ? "" : `<path class="x" d="M${F.x - 3} ${F.y - 3}l6 6m0-6l-6 6"/>`)}</div>${nearBox()}${anonField()}${errBox()}<button class="cta" data-act="send">Kirim laporan</button></section>`,
   detail: (r) => `<section class="slip"><p>Nomor laporan</p><p class="no">${r.id}</p><h1 tabindex="-1">${esc(r.t)}</h1><p style="margin:10px 0 14px">${esc(r.desc)} (${esc(r.l)})</p><div class="${cls(r)}">${bar(r)}</div><p style="margin-top:12px"><strong>${stage(r)}.</strong> Penanggung jawab: ${CATS[r.c][1]}.</p><button class="sup" style="margin-top:16px" data-act="${r.s === "selesai" ? "reopen" : "support"}" data-id="${r.id}">${r.s === "selesai" ? "Belum beres, buka lagi" : `Dukung laporan ini (${r.n})`}</button><ol class="log">${[...r.log].reverse().map((l) => `<li><time>${l[1]}</time><span>${esc(l[0])}</span></li>`).join("")}</ol></section>`,
 };

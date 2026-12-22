@@ -10,7 +10,7 @@ process.env.LLM_FALLBACK_TIMEOUT_MS ||= "120000";
 console.error = () => {};
 const { classifyComplaint } = require(path.join(ROOT, "backend/services/classificationService"));
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
-const rows = (x) => (Array.isArray(x) ? x : Object.values(x).find(Array.isArray));
+const rows = (x) => (Array.isArray(x) ? x : x.rows);
 let cases;
 if (set === "hard") cases = read("docs/audit/llm/hard_cases.json").map((c, i) => ({ id: `H${i + 1}`, ...c }));
 else {

@@ -648,6 +648,7 @@ exports.getNearby = async (req, res, next) => {
       `SELECT * FROM (
          SELECT c.id, c.title, c.status, c.created_at, c.location_address, cat.name AS category_name,
                 (SELECT COUNT(*) FROM votes v WHERE v.complaint_id = c.id AND v.vote_type = 'up')::int AS up_vote_count,
+                EXISTS (SELECT 1 FROM votes v WHERE v.complaint_id = c.id AND v.user_id = $3 AND v.vote_type = 'up') AS supported,
                 ROUND(12742000 * ASIN(LEAST(1, SQRT(
                   POWER(SIN(RADIANS(c.location_lat::float8 - $1::float8) / 2), 2) +
                   COS(RADIANS($1::float8)) * COS(RADIANS(c.location_lat::float8)) *
@@ -661,7 +662,7 @@ exports.getNearby = async (req, res, next) => {
        WHERE distance_m <= 150
        ORDER BY distance_m
        LIMIT 5`,
-      [lat, lng]
+      [lat, lng, req.user.userId]
     );
     res.json({ success: true, data: result.rows });
   } catch (error) {

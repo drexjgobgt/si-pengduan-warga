@@ -100,8 +100,11 @@ function validateAndNormalizeLLMOutput(rawText, validCategories, validDepartment
   let needsHumanReview = Boolean(parsed.needsHumanReview);
 
   if (!allowedCatNames.includes(category)) {
-    // Hallucinated or unknown category -> route to 'lainnya' and flag for review
+    // Hallucinated or unknown category -> route to 'lainnya'
     category = "lainnya";
+  }
+  // 'lainnya' tidak punya dinas teknis dan sering jadi pelarian model yang keliru
+  if (category === "lainnya") {
     needsHumanReview = true;
   }
 

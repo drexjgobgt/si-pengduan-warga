@@ -252,9 +252,14 @@ test("pesan chat lebih dari 500 karakter ditolak", { skip }, async () => {
 test("laporan terbuka di sekitar lokasi muncul sebagai kandidat duplikat", { skip }, async () => {
   const near = await report(users.pelapor, { location_lat: 3.5952, location_lng: 98.6722 });
   await report(users.pelapor, { location_lat: 3.7, location_lng: 98.6722 }); // ±11 km
-  const { status, body } = await call("GET", "/complaints/nearby?lat=3.5956&lng=98.6724", {});
+  const { status, body } = await call("GET", "/complaints/nearby?lat=3.5956&lng=98.6724", { as: users.warga });
   assert.strictEqual(status, 200);
   assert.deepStrictEqual(body.data.map((x) => x.id), [near.id]);
   assert.ok(body.data[0].distance_m < 100);
   assert.ok(!("user_name" in body.data[0]));
+  assert.strictEqual(body.data[0].supported, false);
+
+  await call("POST", `/complaints/${near.id}/vote`, { as: users.warga, body: { vote_type: "up" } });
+  const again = await call("GET", "/complaints/nearby?lat=3.5956&lng=98.6724", { as: users.warga });
+  assert.strictEqual(again.body.data[0].supported, true, "tanpa ini tombol Dukung akan mencabut suara lama");
 });

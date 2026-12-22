@@ -96,7 +96,7 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-md text-sm"
+            className="text-slate-500 hover:text-slate-600 p-1 rounded-md text-sm"
           >
             ✕
           </button>
@@ -134,7 +134,7 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
           {/* Select Department */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-slate-400" />
+              <Building2 className="w-3.5 h-3.5 text-slate-500" />
               Departemen / OPD Terkait
             </label>
             <select
@@ -158,7 +158,7 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
           {/* Select Officer with Workload Badge */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-slate-400" />
+              <User className="w-3.5 h-3.5 text-slate-500" />
               Petugas Pelaksana (dengan info beban kerja aktif)
             </label>
             <select
@@ -174,7 +174,7 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Petugas diurutkan dari beban tugas teringan untuk pemerataan kerja.
             </p>
           </div>
@@ -182,7 +182,7 @@ export const DispositionModal = ({ isOpen, onClose, complaint, onSuccess }) => {
           {/* Disposition Instructions */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-slate-400" />
+              <FileText className="w-3.5 h-3.5 text-slate-500" />
               Instruksi Penanganan / Alasan Disposisi
             </label>
             <textarea

@@ -6,6 +6,7 @@ import { ComplaintList } from "./components/Complaints/ComplaintList";
 import { ComplaintFilters } from "./components/Complaints/ComplaintFilters";
 import { ComplaintForm } from "./components/Complaints/ComplaintForm";
 import { ComplaintInteractions } from "./components/Complaints/ComplaintInteractions";
+import { TriagePanel } from "./components/Complaints/TriagePanel";
 import { StatusUpdate } from "./components/Complaints/StatusUpdate";
 import { ComplaintTimeline } from "./components/Complaints/ComplaintTimeline";
 import { DispositionModal } from "./components/Complaints/DispositionModal";
@@ -508,7 +509,7 @@ function App() {
           </div>
         )}
 
-        <ComplaintFilters filters={filters} onFilterChange={setFilters} />
+        <ComplaintFilters filters={filters} onFilterChange={setFilters} isStaff={isStaff} />
 
         <ComplaintList
           complaints={complaints}
@@ -537,14 +538,14 @@ function App() {
                 <SLABadge complaint={selectedComplaint} showDeadline />
 
                 {selectedComplaint.department_name && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                    <Building2 className="w-3 h-3 text-slate-400" />
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                    <Building2 className="w-3 h-3 text-slate-500" />
                     {selectedComplaint.department_name}
                   </span>
                 )}
 
                 {selectedComplaint.assigned_officer_name && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
                     <UserCheck className="w-3 h-3 text-indigo-600" />
                     {selectedComplaint.assigned_officer_name}
                   </span>
@@ -552,11 +553,11 @@ function App() {
               </div>
 
               {selectedComplaint.is_anonymous ? (
-                <span className="text-[11px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
+                <span className="text-xs font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
                   Pelapor: Anonim (Dilindungi)
                 </span>
               ) : (
-                <span className="text-[11px] text-slate-600 font-medium">
+                <span className="text-xs text-slate-600 font-medium">
                   Pelapor: <strong className="text-slate-800">{selectedComplaint.user_name || "Warga"}</strong>
                 </span>
               )}
@@ -717,6 +718,14 @@ function App() {
                   onUpdate={() => refreshSelectedComplaint(selectedComplaint.id)}
                 />
               </div>
+            )}
+
+            {isStaff && selectedComplaint.needs_review && (
+              <TriagePanel
+                key={selectedComplaint.id}
+                complaint={selectedComplaint}
+                onDone={() => refreshSelectedComplaint(selectedComplaint.id)}
+              />
             )}
 
             {/* STAFF / ADMIN ACTIONS TOOLBAR */}

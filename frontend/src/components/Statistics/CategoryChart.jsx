@@ -46,7 +46,7 @@ export const CategoryChart = ({ data }) => {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400 text-[11px] tabular-nums">
+                  <span className="text-slate-500 text-xs tabular-nums">
                     {pct}%
                   </span>
                   <span className="font-bold text-slate-900 tabular-nums">
@@ -64,7 +64,7 @@ export const CategoryChart = ({ data }) => {
               </div>
 
               {/* Sub-status badges */}
-              <div className="flex flex-wrap gap-2 text-[10px] text-slate-500 pt-0.5">
+              <div className="flex flex-wrap gap-2 text-xs text-slate-500 pt-0.5">
                 <span className="inline-flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                   Diproses: {cat.diproses || 0}

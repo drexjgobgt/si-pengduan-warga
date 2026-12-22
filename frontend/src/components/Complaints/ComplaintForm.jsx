@@ -3,6 +3,7 @@ import { Input } from "../Common/Input";
 import { Button } from "../Common/Button";
 import { Send, MapPin, Clock, ShieldCheck, Sparkles } from "lucide-react";
 import { ImageUpload } from "../Common/ImageUpload";
+import { NearbyReports } from "./NearbyReports";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 
@@ -110,7 +111,7 @@ export const ComplaintForm = ({ onSubmit, loading }) => {
             <span>
               Deskripsi Masalah Lengkap <span className="text-rose-500">*</span>
             </span>
-            <span className="text-[11px] font-normal text-indigo-600 flex items-center gap-1">
+            <span className="text-xs font-normal text-indigo-600 flex items-center gap-1">
               <Sparkles className="w-3 h-3" /> Auto-kategori AI
             </span>
           </label>
@@ -122,7 +123,7 @@ export const ComplaintForm = ({ onSubmit, loading }) => {
             required
             className="w-full p-3 text-xs rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white leading-relaxed"
           />
-          <p className="text-[11px] text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Sistem cerdas kami akan menganalisis teks pengaduan secara otomatis untuk memetakan OPD yang bertanggung jawab.
           </p>
         </div>
@@ -155,10 +156,10 @@ export const ComplaintForm = ({ onSubmit, loading }) => {
                       <span className="w-2 h-2 rounded-full bg-indigo-600" />
                     )}
                   </div>
-                  <div className="text-[11px] font-medium text-indigo-700 mt-0.5">
+                  <div className="text-xs font-medium text-indigo-700 mt-0.5">
                     Target: {p.sla}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">
+                  <div className="text-xs text-slate-600 mt-0.5">
                     {p.desc}
                   </div>
                 </button>
@@ -184,16 +185,20 @@ export const ComplaintForm = ({ onSubmit, loading }) => {
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 />
                 <LocationMarker
-                  position={mapPosition}
+                  position={formData.location_lat == null ? null : mapPosition}
                   setPosition={handleMapClick}
                 />
               </MapContainer>
             )}
           </div>
-          <p className="text-[11px] text-slate-400">
-            Klik pada peta untuk menyesuaikan titik lokasi permasalahan secara presisi.
+          <p className="text-xs text-slate-500">
+            {formData.location_lat == null
+              ? "Titik belum dipilih. Klik peta di lokasi masalahnya."
+              : "Klik peta untuk memindahkan titik."}
           </p>
         </div>
+
+        <NearbyReports lat={formData.location_lat} lng={formData.location_lng} />
 
         <Input
           label="Detail Lokasi / Patokan Alamat"
@@ -219,7 +224,7 @@ export const ComplaintForm = ({ onSubmit, loading }) => {
               <label htmlFor="is_anonymous" className="text-xs font-semibold text-slate-800 cursor-pointer">
                 Kirim Sebagai Laporan Anonim
               </label>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Nama, email, dan nomor telepon Anda akan dirahasiakan sepenuhnya dari publik.
               </p>
             </div>

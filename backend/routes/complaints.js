@@ -17,7 +17,7 @@ router.get(
 );
 
 // Kandidat duplikat di sekitar lokasi (harus sebelum /:id)
-router.get("/nearby", complaintController.getNearby);
+router.get("/nearby", authenticateToken, complaintController.getNearby);
 
 // Detail Complaint
 router.get("/:id", complaintController.getById);

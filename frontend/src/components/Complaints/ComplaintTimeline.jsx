@@ -132,7 +132,7 @@ export const ComplaintTimeline = ({ complaintId, isAnonymous = false }) => {
           </h4>
         </div>
         {isAnonymous && (
-          <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+          <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
             Pelapor Anonim Dilindungi
           </span>
         )}
@@ -155,7 +155,7 @@ export const ComplaintTimeline = ({ complaintId, isAnonymous = false }) => {
 
       {/* Empty state */}
       {!loading && !error && timeline.length === 0 && (
-        <div className="py-6 text-center text-slate-400 text-xs italic">
+        <div className="py-6 text-center text-slate-500 text-xs italic">
           Belum ada rekam jejak untuk laporan ini.
         </div>
       )}
@@ -185,11 +185,11 @@ export const ComplaintTimeline = ({ complaintId, isAnonymous = false }) => {
                       </span>
 
                       {item.is_internal ? (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
                           <Lock className="w-2.5 h-2.5" /> Internal
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-50 text-slate-600 border border-slate-200">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
                           <Globe className="w-2.5 h-2.5" /> Publik
                         </span>
                       )}
@@ -198,7 +198,7 @@ export const ComplaintTimeline = ({ complaintId, isAnonymous = false }) => {
                         <span className="text-slate-500 font-medium">
                           oleh <span className="text-slate-700">{item.actor_name}</span>
                           {item.actor_role && item.actor_role !== "warga" && (
-                            <span className="ml-1 text-[10px] text-indigo-600 capitalize">
+                            <span className="ml-1 text-xs text-indigo-600 capitalize">
                               ({item.actor_role})
                             </span>
                           )}
@@ -206,7 +206,7 @@ export const ComplaintTimeline = ({ complaintId, isAnonymous = false }) => {
                       )}
                     </div>
 
-                    <time className="text-[11px] text-slate-400 font-mono">
+                    <time className="text-xs text-slate-500 font-mono">
                       {formatDate(item.created_at)}
                     </time>
                   </div>

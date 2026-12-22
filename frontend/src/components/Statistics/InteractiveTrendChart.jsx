@@ -58,7 +58,7 @@ const CivicChartTooltip = ({ active, payload, label, points, isMonthly }) => {
     <div className="bg-slate-900 text-white rounded-md px-3.5 py-2.5 shadow-lg border border-slate-700 text-xs min-w-[200px]">
       <div className="font-semibold text-slate-100 border-b border-slate-800 pb-1.5 mb-2 flex items-center justify-between gap-3">
         <span>{fullDate}</span>
-        <span className="text-[10px] text-slate-400 font-normal">
+        <span className="text-xs text-slate-500 font-normal">
           {isMonthly ? "Bulanan" : "Harian"}
         </span>
       </div>
@@ -70,7 +70,7 @@ const CivicChartTooltip = ({ active, payload, label, points, isMonthly }) => {
                 className="w-2 h-2 rounded-xs inline-block"
                 style={{ backgroundColor: entry.color }}
               />
-              <span className="text-slate-300 text-[11px] capitalize">{entry.name}:</span>
+              <span className="text-slate-300 text-xs capitalize">{entry.name}:</span>
             </div>
             <span className="font-semibold tabular-nums text-white text-xs">
               {entry.value.toLocaleString("id-ID")} Laporan
@@ -169,12 +169,12 @@ export const InteractiveTrendChart = ({
               {title}
             </h3>
             {isOfficer && (
-              <span className="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+              <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                 Tugas Ditugaskan
               </span>
             )}
             {isCitizen && (
-              <span className="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+              <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                 Aduan Saya
               </span>
             )}
@@ -268,7 +268,7 @@ export const InteractiveTrendChart = ({
             <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
               {summary.totalMasuk}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-xs text-slate-500 mt-0.5">
               Periode {period === "12m" ? "12 Bulan" : `${period.replace("d", " Hari Terakhir")}`}
             </div>
           </div>
@@ -281,7 +281,7 @@ export const InteractiveTrendChart = ({
             <div className="text-2xl font-bold text-emerald-800 mt-1 tabular-nums">
               {summary.totalSelesai}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-xs text-slate-500 mt-0.5">
               Rasio Penanganan: {resolutionRate}%
             </div>
           </div>
@@ -294,7 +294,7 @@ export const InteractiveTrendChart = ({
             <div className="text-2xl font-bold text-amber-800 mt-1 tabular-nums">
               {summary.currentProses}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-xs text-slate-500 mt-0.5">
               Aduan aktif di lapangan
             </div>
           </div>
@@ -307,7 +307,7 @@ export const InteractiveTrendChart = ({
             <div className="text-2xl font-bold text-rose-800 mt-1 tabular-nums">
               {points.reduce((acc, p) => Math.max(acc, p.terlambat || 0), 0)}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-xs text-slate-500 mt-0.5">
               Perlu percepatan tindakan
             </div>
           </div>
@@ -316,7 +316,7 @@ export const InteractiveTrendChart = ({
 
       {/* Series Toggle Legend Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-50 px-3 py-2 rounded-md border border-slate-200/70">
-        <span className="text-slate-500 text-[11px] font-medium">
+        <span className="text-slate-500 text-xs font-medium">
           Klik label untuk sembunyikan/tampilkan seri:
         </span>
         <div className="flex flex-wrap items-center gap-2">
@@ -325,7 +325,7 @@ export const InteractiveTrendChart = ({
             className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs font-medium transition-colors ${
               visibleSeries.masuk
                 ? "bg-white border-slate-300 text-slate-900 shadow-2xs"
-                : "bg-slate-100 border-transparent text-slate-400 line-through"
+                : "bg-slate-100 border-transparent text-slate-500 line-through"
             }`}
           >
             <span className="w-2.5 h-0.5 bg-slate-900 inline-block" />
@@ -333,7 +333,7 @@ export const InteractiveTrendChart = ({
             {visibleSeries.masuk ? (
               <Eye className="w-3 h-3 text-slate-500 ml-0.5" />
             ) : (
-              <EyeOff className="w-3 h-3 text-slate-400 ml-0.5" />
+              <EyeOff className="w-3 h-3 text-slate-500 ml-0.5" />
             )}
           </button>
 
@@ -342,7 +342,7 @@ export const InteractiveTrendChart = ({
             className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs font-medium transition-colors ${
               visibleSeries.selesai
                 ? "bg-white border-emerald-300 text-emerald-800 shadow-2xs"
-                : "bg-slate-100 border-transparent text-slate-400 line-through"
+                : "bg-slate-100 border-transparent text-slate-500 line-through"
             }`}
           >
             <span className="w-2.5 h-0.5 bg-emerald-700 inline-block" />
@@ -350,7 +350,7 @@ export const InteractiveTrendChart = ({
             {visibleSeries.selesai ? (
               <Eye className="w-3 h-3 text-emerald-700 ml-0.5" />
             ) : (
-              <EyeOff className="w-3 h-3 text-slate-400 ml-0.5" />
+              <EyeOff className="w-3 h-3 text-slate-500 ml-0.5" />
             )}
           </button>
 
@@ -359,7 +359,7 @@ export const InteractiveTrendChart = ({
             className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs font-medium transition-colors ${
               visibleSeries.proses
                 ? "bg-white border-amber-300 text-amber-800 shadow-2xs"
-                : "bg-slate-100 border-transparent text-slate-400 line-through"
+                : "bg-slate-100 border-transparent text-slate-500 line-through"
             }`}
           >
             <span className="w-2.5 h-0.5 bg-amber-600 inline-block" />
@@ -367,7 +367,7 @@ export const InteractiveTrendChart = ({
             {visibleSeries.proses ? (
               <Eye className="w-3 h-3 text-amber-700 ml-0.5" />
             ) : (
-              <EyeOff className="w-3 h-3 text-slate-400 ml-0.5" />
+              <EyeOff className="w-3 h-3 text-slate-500 ml-0.5" />
             )}
           </button>
 
@@ -377,7 +377,7 @@ export const InteractiveTrendChart = ({
               className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs font-medium transition-colors ${
                 visibleSeries.terlambat
                   ? "bg-white border-rose-300 text-rose-800 shadow-2xs"
-                  : "bg-slate-100 border-transparent text-slate-400 line-through"
+                  : "bg-slate-100 border-transparent text-slate-500 line-through"
               }`}
             >
               <span className="w-2.5 h-0.5 border-b border-dashed border-rose-700 inline-block" />
@@ -385,7 +385,7 @@ export const InteractiveTrendChart = ({
               {visibleSeries.terlambat ? (
                 <Eye className="w-3 h-3 text-rose-700 ml-0.5" />
               ) : (
-                <EyeOff className="w-3 h-3 text-slate-400 ml-0.5" />
+                <EyeOff className="w-3 h-3 text-slate-500 ml-0.5" />
               )}
             </button>
           )}
@@ -413,11 +413,11 @@ export const InteractiveTrendChart = ({
         </div>
       ) : points.length === 0 ? (
         <div className="h-72 sm:h-80 flex flex-col items-center justify-center bg-slate-50/50 rounded-md border border-slate-200 p-6 text-center">
-          <Calendar className="w-8 h-8 text-slate-400 mb-2" />
+          <Calendar className="w-8 h-8 text-slate-500 mb-2" />
           <p className="text-xs font-semibold text-slate-700">
             Tidak ada aktivitas pengaduan pada rentang waktu ini
           </p>
-          <p className="text-[11px] text-slate-500 mt-1 max-w-sm">
+          <p className="text-xs text-slate-500 mt-1 max-w-sm">
             Data akan otomatis tergambar begitu terdapat laporan baru yang masuk atau ditindaklanjuti.
           </p>
         </div>
@@ -533,7 +533,7 @@ export const InteractiveTrendChart = ({
             <h4 className="text-xs font-bold text-slate-800">
               Data Tabel Linimasa Statistik ({period === "12m" ? "12 Bulan" : `${period.replace("d", " Hari")}`})
             </h4>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-xs text-slate-500">
               Alternatif aksesibilitas pembaca layar (WCAG 2.1 AA)
             </span>
           </div>

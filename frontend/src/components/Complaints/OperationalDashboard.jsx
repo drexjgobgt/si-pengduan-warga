@@ -92,7 +92,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
           <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
             {summary.active_count || 0}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Sedang ditangani</div>
+          <div className="text-xs text-slate-500 mt-0.5">Sedang ditangani</div>
         </div>
 
         <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
@@ -102,7 +102,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
           <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
             {summary.unassigned_count || unassignedComplaints.length}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Menunggu petugas</div>
+          <div className="text-xs text-slate-500 mt-0.5">Menunggu petugas</div>
         </div>
 
         <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
@@ -112,7 +112,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
           <div className="text-2xl font-bold text-amber-700 mt-1 tabular-nums">
             {summary.near_deadline_count || 0}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">&lt; 12 jam tersisa</div>
+          <div className="text-xs text-slate-500 mt-0.5">&lt; 12 jam tersisa</div>
         </div>
 
         <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
@@ -122,7 +122,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
           <div className="text-2xl font-bold text-rose-700 mt-1 tabular-nums">
             {summary.overdue_count || 0}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Perlu intervensi</div>
+          <div className="text-xs text-slate-500 mt-0.5">Perlu intervensi</div>
         </div>
 
         <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
@@ -132,7 +132,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
           <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
             {summary.escalated_count || urgentComplaints.length}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Perhatian khusus</div>
+          <div className="text-xs text-slate-500 mt-0.5">Perhatian khusus</div>
         </div>
 
         <div className="p-3.5 bg-white rounded-md border border-slate-200/90 shadow-2xs">
@@ -142,7 +142,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
           <div className="text-2xl font-bold text-emerald-800 mt-1 tabular-nums">
             {summary.resolved_on_time_count || 0}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Kepatuhan selesai</div>
+          <div className="text-xs text-slate-500 mt-0.5">Kepatuhan selesai</div>
         </div>
       </div>
 
@@ -218,11 +218,11 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
                 <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                   Matriks Kepatuhan SLA Antar-OPD
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Rekapitulasi status kasus aktif, eskalasi supervisor, dan tingkat penyelesaian tepat waktu.
                 </p>
               </div>
-              <span className="text-[11px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 font-medium self-start sm:self-auto">
+              <span className="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 font-medium self-start sm:self-auto">
                 {deptBreakdown.length || departments.length} OPD Terdaftar
               </span>
             </div>
@@ -253,12 +253,12 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
                       {d.active_count || d.active_complaints_count || 0}
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <span className={Number(d.overdue_count) > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}>
+                      <span className={Number(d.overdue_count) > 0 ? "text-rose-600 font-semibold" : "text-slate-500"}>
                         {d.overdue_count || 0}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <span className={Number(d.escalated_count) > 0 ? "text-red-700 font-bold" : "text-slate-400"}>
+                      <span className={Number(d.escalated_count) > 0 ? "text-red-700 font-bold" : "text-slate-500"}>
                         {d.escalated_count || 0}
                       </span>
                     </td>
@@ -271,7 +271,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
                           {d.on_time_rate_pct}%
                         </span>
                       ) : (
-                        <span className="text-slate-400">-</span>
+                        <span className="text-slate-500">-</span>
                       )}
                     </td>
                   </tr>
@@ -290,7 +290,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
             <h3 className="text-xs font-semibold text-slate-800">
               Laporan Warga Memerlukan Disposisi Petugas Segera
             </h3>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-xs text-slate-500">
               {unassignedComplaints.length} laporan belum ditugaskan
             </span>
           </div>
@@ -317,7 +317,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
                     <p className="text-slate-600 text-xs line-clamp-1">
                       {item.description}
                     </p>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
                       <span>Waktu: {formatDate(item.created_at)}</span>
                       {item.location_address && <span>Lokasi: {item.location_address}</span>}
                     </div>
@@ -352,7 +352,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
             <h3 className="text-xs font-semibold text-slate-800">
               Laporan Dengan Status Eskalasi atau Melewati Batas Waktu
             </h3>
-            <span className="text-[11px] text-rose-600 font-medium">
+            <span className="text-xs text-rose-600 font-medium">
               {urgentComplaints.length} kasus memerlukan perhatian
             </span>
           </div>
@@ -381,7 +381,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
                         ⚠️ Alasan eskalasi: {item.escalation_reason}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
                       <span>Departemen: {item.department_name || "Belum ada"}</span>
                       <span>Petugas: {item.assigned_officer_name || "Belum ditugaskan"}</span>
                     </div>
@@ -417,7 +417,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
               Distribusi Beban Kerja Petugas Lapangan
             </h3>
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
               <input
                 type="text"
                 value={officerSearch}
@@ -458,7 +458,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
                     <tr key={off.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3 px-4 font-medium text-slate-900">
                         {off.name}
-                        <div className="text-[11px] text-slate-400">{off.email}</div>
+                        <div className="text-xs text-slate-500">{off.email}</div>
                       </td>
                       <td className="py-3 px-4 text-slate-600">
                         {off.department_name || "-"}
@@ -473,7 +473,7 @@ export const OperationalDashboard = ({ onSelectComplaint, onOpenDisposition }) =
                         {off.completed_count || 0}
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${loadBadge}`}>
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium border ${loadBadge}`}>
                           {loadLabel} ({workload})
                         </span>
                       </td>

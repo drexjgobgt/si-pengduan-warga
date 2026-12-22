@@ -35,7 +35,7 @@ export const Button = ({
 
   const sizes = {
     sm: "h-8 px-2.5 text-xs gap-1.5",
-    md: "h-9.5 px-3.5 text-xs sm:text-sm gap-2",
+    md: "h-11 px-3.5 text-xs sm:text-sm gap-2",
     lg: "h-11 px-5 text-sm sm:text-base gap-2.5",
   };
 

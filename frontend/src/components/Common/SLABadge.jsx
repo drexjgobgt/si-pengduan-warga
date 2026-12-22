@@ -70,7 +70,7 @@ export const SLABadge = ({ complaint, showDeadline = false }) => {
   return (
     <div className="inline-flex items-center gap-1.5 flex-wrap">
       <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border ${badgeStyle}`}
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium border ${badgeStyle}`}
       >
         <Icon className="w-3 h-3" />
         <span>{label}</span>
@@ -82,7 +82,7 @@ export const SLABadge = ({ complaint, showDeadline = false }) => {
       </span>
 
       {is_escalated && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border bg-red-100 text-red-800 border-red-300">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold border bg-red-100 text-red-800 border-red-300">
           <ShieldAlert className="w-3 h-3 text-red-600" />
           <span>Eskalasi Supervisor</span>
         </span>

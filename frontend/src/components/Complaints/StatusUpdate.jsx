@@ -20,7 +20,7 @@ export const StatusUpdate = ({ currentStatus, onUpdate, loading }) => {
 
   return (
     <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 mt-4 text-xs">
-      <h3 className="font-semibold text-slate-800 mb-3 uppercase tracking-wider text-[11px]">
+      <h3 className="font-semibold text-slate-800 mb-3 uppercase tracking-wider text-xs">
         Ubah Status Laporan (Petugas / Admin)
       </h3>
       <form onSubmit={handleSubmit} className="space-y-3">

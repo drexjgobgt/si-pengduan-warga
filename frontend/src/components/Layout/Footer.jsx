@@ -17,7 +17,7 @@ export const Footer = () => {
               <p className="font-semibold text-slate-800">
                 Sistem Informasi Pengaduan Warga (SIPW)
               </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Kanal Aspirasi Publik & Tata Kelola Pengaduan Perkotaan Terpadu
               </p>
             </div>
@@ -35,13 +35,13 @@ export const Footer = () => {
               href="mailto:pengaduan@pemerintah.go.id"
               className="hover:text-sky-700 transition-colors flex items-center gap-1"
             >
-              <Mail className="w-3.5 h-3.5 text-slate-400" />
+              <Mail className="w-3.5 h-3.5 text-slate-500" />
               <span>Bantuan & Dukungan</span>
             </a>
 
             <span className="text-slate-300 hidden sm:inline">•</span>
 
-            <span className="text-slate-400 text-[11px]">
+            <span className="text-slate-500 text-xs">
               v2.0 &bull; 2026
             </span>
           </div>
